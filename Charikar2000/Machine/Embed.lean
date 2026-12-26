@@ -72,6 +72,11 @@ theorem embedTest_holds (b : Nagamochi1992.Test) :
     (embedTest p b).Holds s ↔ b.Holds (s.view p) := by
   cases b <;> simp [embedTest]
 
+/-- A name that does not start with `p` is not one with the prefix `p`. -/
+theorem ne_append {x : String} (h : ¬ p.toList <+: x.toList) (y : String) : x ≠ p ++ y := by
+  rintro rfl
+  exact h (by simp)
+
 /-- What a program under the prefix `p` keeps: every register and array whose name does not start
 with `p`. -/
 structure SameOutside (p : String) (s s' : Memory) : Prop where
@@ -90,20 +95,70 @@ theorem SameOutside.trans {s₁ s₂ s₃ : Memory} (h : SameOutside p s₁ s₂
     fun x hx => (h'.real x hx).trans (h.real x hx),
     fun x hx => (h'.realArray x hx).trans (h.realArray x hx)⟩
 
-private theorem append_ne {x : String} (hx : ∀ y, x ≠ p ++ y) (y : String) : x ≠ p ++ y := hx y
-
 /-- The embedded program makes the steps of the program, on the memory that it sees. -/
 theorem Runs.embed {P : Nagamochi1992.Program} {s₀ s₁ : Nagamochi1992.Memory} {t : ℕ}
     (h : Nagamochi1992.Runs P s₀ t s₁) (s : Memory) (hs : s.view p = s₀) :
     ∃ s', Runs (embed p P) s t s' ∧ s'.view p = s₁ ∧ SameOutside p s s' := by
-  sorry
+  induction h generalizing s with
+  | skip => exact ⟨s, .skip s, hs, .refl p s⟩
+  | setNat s₀ x e =>
+    subst hs
+    refine ⟨_, .setNat s _ _, ?_, ?_⟩
+    · ext <;> simp [Memory.view, Function.update_apply]
+    · constructor <;> intro y hy <;> simp [hy x]
+  | setNatArray s₀ a i e =>
+    subst hs
+    refine ⟨_, .setNatArray s _ _ _, ?_, ?_⟩
+    · ext <;> simp [Memory.view, Function.update_apply]
+    · constructor <;> intro y hy <;> simp [hy a]
+  | setReal s₀ x e =>
+    subst hs
+    refine ⟨_, .setReal s _ _, ?_, ?_⟩
+    · ext <;> simp [Memory.view, Function.update_apply]
+    · constructor <;> intro y hy <;> simp [hy x]
+  | setRealArray s₀ a i e =>
+    subst hs
+    refine ⟨_, .setRealArray s _ _ _, ?_, ?_⟩
+    · ext <;> simp [Memory.view, Function.update_apply]
+    · constructor <;> intro y hy <;> simp [hy a]
+  | seq _ _ ih ih' =>
+    obtain ⟨s', h1, h2, h3⟩ := ih s hs
+    obtain ⟨s'', h1', h2', h3'⟩ := ih' s' h2
+    exact ⟨s'', .seq h1 h1', h2', h3.trans h3'⟩
+  | condTrue hb _ ih =>
+    subst hs
+    obtain ⟨s', h1, h2, h3⟩ := ih s rfl
+    exact ⟨s', .condTrue ((embedTest_holds _).2 hb) h1, h2, h3⟩
+  | condFalse hb _ ih =>
+    subst hs
+    obtain ⟨s', h1, h2, h3⟩ := ih s rfl
+    exact ⟨s', .condFalse (fun h => hb ((embedTest_holds _).1 h)) h1, h2, h3⟩
+  | loopTrue hb _ _ ih ih' =>
+    subst hs
+    obtain ⟨s', h1, h2, h3⟩ := ih s rfl
+    obtain ⟨s'', h1', h2', h3'⟩ := ih' s' h2
+    exact ⟨s'', .loopTrue ((embedTest_holds _).2 hb) h1 h1', h2', h3.trans h3'⟩
+  | loopFalse hb =>
+    subst hs
+    exact ⟨s, .loopFalse fun h => hb ((embedTest_holds _).1 h), rfl, .refl p s⟩
 
 /-- A program of the other machine, with its specification, can be run under a prefix. -/
 theorem wp_embed {P : Nagamochi1992.Program} {R : Nagamochi1992.Memory → ℕ → Prop}
     {Q : Memory → ℕ → Prop} (h : Nagamochi1992.wp P R (s.view p) k)
-    (hQ : ∀ s' k', R (s'.view p) k' → SameOutside p s s' → Q s' k') : wp (embed p P) Q s k := by
+    (hQ : ∀ s' k', R (s'.view p) k' → Nagamochi1992.Frame P (s.view p) (s'.view p) →
+      SameOutside p s s' → Q s' k') : wp (embed p P) Q s k := by
   obtain ⟨t, s₁, hr, ht, hR⟩ := h
   obtain ⟨s', hr', rfl, hs'⟩ := Runs.embed hr s rfl
-  exact ⟨t, s', hr', ht, hQ _ _ hR hs'⟩
+  exact ⟨t, s', hr', ht, hQ _ _ hR hr.frame hs'⟩
+
+/-- A program of the other machine that halts within `T` steps can be run under a prefix, and leaves
+at least the rest of the budget. -/
+theorem wp_embed_of_within {P : Nagamochi1992.Program} {T : ℕ} {R : Nagamochi1992.Memory → Prop}
+    {Q : Memory → ℕ → Prop} (h : Nagamochi1992.Within P (s.view p) T R) (hT : T ≤ k)
+    (hQ : ∀ s' k', R (s'.view p) → k ≤ k' + T → Nagamochi1992.Frame P (s.view p) (s'.view p) →
+      SameOutside p s s' → Q s' k') : wp (embed p P) Q s k := by
+  obtain ⟨t, s₁, hr, ht, hR⟩ := h
+  obtain ⟨s', hr', rfl, hs'⟩ := Runs.embed hr s rfl
+  exact ⟨t, s', hr', ht.trans hT, hQ _ _ hR (by omega) hr.frame hs'⟩
 
 end Charikar2000
