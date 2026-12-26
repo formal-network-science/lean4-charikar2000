@@ -23,8 +23,8 @@ open Finset
 
 variable {u v x y : ℕ → ℕ} {n m a b k : ℕ}
 
-/-- The number of copies that the vertex `i` gets, when the edge number `k < m` gives `x k` copies to
-its end `u k`. -/
+/-- The number of copies that the vertex `i` gets, when the edge number `k < m` gives `x k` copies
+to its end `u k`. -/
 def load (u x : ℕ → ℕ) (m i : ℕ) : ℕ := ∑ k ∈ range m, if u k = i then x k else 0
 
 /-- The energy of an assignment of the copies of the edges to their ends. -/

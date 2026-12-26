@@ -55,6 +55,7 @@ theorem HoldsBest.setReal {s : Memory} {u v : ℕ → ℕ} {n m : ℕ} (h : Hold
 
 variable {s : Memory} {u v : ℕ → ℕ} {n m : ℕ} {f g : ℕ → ℝ} {r : ℝ}
 
+/-- `countVertices` computes the sizes of the level sets. -/
 theorem countVertices_spec (hn : s.nat "n" = n) (hA : s.realArray "A" = f)
     (hB : s.realArray "B" = g) (hr : s.real "r" = r) :
     Within countVertices s (6 * n + 4) fun s' =>
@@ -73,6 +74,7 @@ theorem countVertices_spec (hn : s.nat "n" = n) (hA : s.realArray "A" = f)
     by_cases hfj : f j < r <;> by_cases hgj : g j < r <;>
       simp [wp_cond, hi, hn, hA, hB, hr, hs, ht, h1, h2, hfj, hgj, not_lt.1, not_le.2]
 
+/-- `countEdges` computes the number of edges between the level sets. -/
 theorem countEdges_spec (hi : Input s u v n m) (hA : s.realArray "A" = f)
     (hB : s.realArray "B" = g) (hr : s.real "r" = r) :
     Within countEdges s (5 * m + 3) fun s' =>
@@ -91,6 +93,7 @@ theorem countEdges_spec (hi : Input s u v n m) (hA : s.realArray "A" = f)
     by_cases hfj : f (u j) < r <;> by_cases hgj : g (v j) < r <;>
       simp [wp_cond, hk, hm, hu, hv, hA, hB, hr, he, h1, hfj, hgj, not_lt.1, not_le.2]
 
+/-- `markLevel` marks the level sets in the arrays `S` and `T`. -/
 theorem markLevel_spec (hn : s.nat "n" = n) (hA : s.realArray "A" = f)
     (hB : s.realArray "B" = g) (hr : s.real "r" = r) :
     Within markLevel s (6 * n + 2) fun s' =>

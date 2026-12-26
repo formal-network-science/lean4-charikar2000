@@ -1,7 +1,7 @@
 module
 
 public import Charikar2000.Programs.Exact.Loads
-public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Tactic.Positivity
 
@@ -66,8 +66,8 @@ theorem mul_edgeCount_le (hxy : ∀ k < m, x k + y k = K) (S T : Finset ℕ) :
   have := hxy k (mem_range.1 hk)
   by_cases h : u k ∈ S <;> by_cases h' : v k ∈ T <;> simp [h, h', this]
 
-/-- When the edges that leave the pair `S, T` are assigned to their ends outside, the vertices of `S`
-and of `T` only get copies of the edges from `S` to `T`. -/
+/-- When the edges that leave the pair `S, T` are assigned to their ends outside, the vertices of
+`S` and of `T` only get copies of the edges from `S` to `T`. -/
 theorem le_mul_edgeCount (hxy : ∀ k < m, x k + y k = K) {S T : Finset ℕ}
     (h₁ : ∀ k < m, u k ∈ S → v k ∉ T → x k = 0) (h₂ : ∀ k < m, v k ∈ T → u k ∉ S → y k = 0) :
     ∑ i ∈ S, load u x m i + ∑ j ∈ T, load v y m j ≤ K * edgeCount u v m S T := by

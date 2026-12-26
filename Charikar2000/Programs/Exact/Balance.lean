@@ -41,14 +41,15 @@ theorem Input.setReal {s : Memory} {u v : ℕ → ℕ} {n m : ℕ} (h : Input s 
     (r : ℝ) : Input (s.setReal x r) u v n m :=
   ⟨h.n_eq, h.m_eq, h.u_eq, h.v_eq, h.u_lt, h.v_lt⟩
 
-/-- The arrays `X` and `A` hold the numbers `x k` of copies of the edges at their ends `u k`, and the
-loads of the vertices with the weight `w`. -/
+/-- The arrays `X` and `A` hold the numbers `x k` of copies of the edges at their ends `u k`, and
+the loads of the vertices with the weight `w`. -/
 structure Side (s : Memory) (X A : String) (u x : ℕ → ℕ) (n m w : ℕ) : Prop where
   copies : ∀ k < m, s.realArray X k = x k
   loads : ∀ i < n, s.realArray A i = (w * load u x m i : ℕ)
 
 variable {s : Memory} {u v x y : ℕ → ℕ} {n m w w' K k : ℕ}
 
+/-- The memory after an edge loses a copy at its end. -/
 theorem Side.remove {s' : Memory} {X A : String} (h : Side s X A u x n m w) (hk : k < m)
     (hx : 0 < x k) (hX : s'.realArray X = Function.update (s.realArray X) k (s.realArray X k - 1))
     (hA : s'.realArray A = Function.update (s.realArray A) (u k) (s.realArray A (u k) - w)) :
@@ -72,6 +73,7 @@ theorem Side.remove {s' : Memory} {X A : String} (h : Side s X A u x n m w) (hk 
     · rw [ite_eq_right hik, add_zero] at hload
       simp [hik, h.loads i hi, hload]
 
+/-- The memory after an edge gets a copy at its end. -/
 theorem Side.add {s' : Memory} {X A : String} (h : Side s X A u x n m w) (hk : k < m)
     (hX : s'.realArray X = Function.update (s.realArray X) k (s.realArray X k + 1))
     (hA : s'.realArray A = Function.update (s.realArray A) (u k) (s.realArray A (u k) + w)) :

@@ -79,7 +79,8 @@ def tryLevel : Program :=
 def tryLevels : Program :=
   .forLt "j" "n" ("r" ≔ᵣ "A"⟪"j"⟫ᵣ ;; tryLevel ;; "r" ≔ᵣ "B"⟪"j"⟫ᵣ ;; tryLevel)
 
-/-- The search for the weights `a` and `1, …, n`. -/
+/-- For the weight `a` and each weight `b` between `1` and `n`, balance the loads and try their
+level sets. -/
 def searchRow : Program :=
   "b" ≔ᵣ .zero ;; .forLt "q" "n" ("b" ≔ᵣ "b" +ᵣ .one ;; balance ;; tryLevels)
 
