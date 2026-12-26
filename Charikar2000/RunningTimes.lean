@@ -1,6 +1,7 @@
 module
 
 public import Charikar2000.Machine.Basic
+public import Charikar2000.Programs.DirectedPeel
 public import Charikar2000.Programs.Exact.Main
 public import Charikar2000.Programs.Peel
 public import Charikar2000.Section6
@@ -108,7 +109,14 @@ theorem Weighted.directedGreedy_time_quadratic : ∃ (P : Program) (C : ℕ), �
       ∀ s : Memory, s.HoldsWeightedDigraph G w → s.real "c" = c → ∃ t s', Runs P s t s' ∧
         t ≤ C * (n ^ 2 + 1) ∧
           IsDirectedGreedyOutput G w {c} (s'.marked n "S") (s'.marked n "T") := by
-  sorry
+  refine ⟨directedPeel (scanQueue "Q.") (scanQueue "R.") "O." "I.", 300,
+    fun n G w hw c hc s hs hsc => ?_⟩
+  obtain ⟨t, s', hr, ht, h⟩ := directedPeel_spec hw hc (P := scanQueue "Q.") (Q := scanQueue "R.")
+    (O := "O.") (I := "I.") (fresh_of (by decide)) (fresh_of (by decide)) (fresh_of (by decide))
+    (fresh_of (by decide)) (apart_of (by decide) (by decide)) (apart_of (by decide) (by decide))
+    (apart_of (by decide) (by decide)) (apart_of (by decide) (by decide))
+    (apart_of (by decide) (by decide)) (apart_of (by decide) (by decide)) hs hsc
+  exact ⟨t, s', hr, ht.trans (directedPeelTime_scan (hs.card_edges ▸ card_edgesBetween_le G)), h⟩
 
 /-- **Section 6** (`sec6:weights.time.directed.heap`). For a graph with weights, the greedy
 algorithm for `d(G)` for a particular value of `c` can be implemented to run in `O(m + n log n)`
@@ -118,7 +126,16 @@ theorem Weighted.directedGreedy_time_heap : ∃ (P : Program) (C : ℕ), ∀ (n 
       ∀ s : Memory, s.HoldsWeightedDigraph G w → s.real "c" = c → ∃ t s', Runs P s t s' ∧
         t ≤ C * (#(edgesBetween G univ univ) + n * Nat.log 2 n + 1) ∧
           IsDirectedGreedyOutput G w {c} (s'.marked n "S") (s'.marked n "T") := by
-  sorry
+  obtain ⟨C, hC⟩ := directedPeelTime_heap "Q." "R."
+  refine ⟨directedPeel (heapQueue "Q.") (heapQueue "R.") "O." "I.", C,
+    fun n G w hw c hc s hs hsc => ?_⟩
+  obtain ⟨t, s', hr, ht, h⟩ := directedPeel_spec hw hc (P := heapQueue "Q.") (Q := heapQueue "R.")
+    (O := "O.") (I := "I.") (fresh_of (by decide)) (fresh_of (by decide)) (fresh_of (by decide))
+    (fresh_of (by decide)) (apart_of (by decide) (by decide)) (apart_of (by decide) (by decide))
+    (apart_of (by decide) (by decide)) (apart_of (by decide) (by decide))
+    (apart_of (by decide) (by decide)) (apart_of (by decide) (by decide)) hs hsc
+  rw [hs.card_edges]
+  exact ⟨t, s', hr, ht.trans (hC _ _ (hs.card_edges ▸ card_edgesBetween_le G)), h⟩
 
 /-- **Section 5.2** (`sec5:time.quadratic`). The greedy algorithm for `d(G)` for a particular value
 of `c` can be implemented to run in `O(n²)` time. The value `c` is given in a register, and the
@@ -126,7 +143,13 @@ program returns the pair `S, T` as the arrays `S` and `T`. -/
 theorem directedGreedy_time_quadratic : ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : Digraph (Fin n))
     (c : ℝ), 0 < c → ∀ s : Memory, s.HoldsDigraph G → s.real "c" = c → ∃ t s', Runs P s t s' ∧
       t ≤ C * (n ^ 2 + 1) ∧ IsDirectedGreedyOutput G {c} (s'.marked n "S") (s'.marked n "T") := by
-  sorry
+  obtain ⟨P, C, h⟩ := Weighted.directedGreedy_time_quadratic
+  refine ⟨unitWeights ;; P, C + 5, fun n G c hc s hs hsc => ?_⟩
+  obtain ⟨t₁, s₁, hr₁, ht₁, hw, hn, hm, ha, hr⟩ := unitWeights_spec (s := s)
+  obtain ⟨t₂, s₂, hr₂, ht₂, hS⟩ := h n G _ (Weighted.isDirectedWeight_one G) c hc s₁
+    (hs.weights_one hw hn hm ha) (by rw [hr, hsc])
+  have hM := hs.card_edges ▸ card_edgesBetween_le G
+  exact ⟨_, s₂, .seq hr₁ hr₂, by nlinarith, isDirectedGreedyOutput_iff_weighted.2 hS⟩
 
 /-- **Section 5.2** (`sec5:time.heap`). Using heaps, the greedy algorithm for `d(G)` for a
 particular value of `c` runs in `O(m + n log n)` time. -/
@@ -134,7 +157,13 @@ theorem directedGreedy_time_heap : ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G
     (c : ℝ), 0 < c → ∀ s : Memory, s.HoldsDigraph G → s.real "c" = c → ∃ t s', Runs P s t s' ∧
       t ≤ C * (#(edgesBetween G univ univ) + n * Nat.log 2 n + 1) ∧
         IsDirectedGreedyOutput G {c} (s'.marked n "S") (s'.marked n "T") := by
-  sorry
+  obtain ⟨P, C, h⟩ := Weighted.directedGreedy_time_heap
+  refine ⟨unitWeights ;; P, C + 3, fun n G c hc s hs hsc => ?_⟩
+  obtain ⟨t₁, s₁, hr₁, ht₁, hw, hn, hm, ha, hr⟩ := unitWeights_spec (s := s)
+  obtain ⟨t₂, s₂, hr₂, ht₂, hS⟩ := h n G _ (Weighted.isDirectedWeight_one G) c hc s₁
+    (hs.weights_one hw hn hm ha) (by rw [hr, hsc])
+  rw [← hs.card_edges] at ht₁
+  exact ⟨_, s₂, .seq hr₁ hr₂, by nlinarith, isDirectedGreedyOutput_iff_weighted.2 hS⟩
 
 /-! ### Disjoint sets -/
 

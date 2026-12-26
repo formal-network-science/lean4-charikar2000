@@ -186,6 +186,38 @@ theorem Memory.HoldsWeightedDigraph.sum_weight (h : s.HoldsWeightedDigraph G w) 
     obtain ⟨i', j', hadj, hu', hv'⟩ := h.exists_adj (mem_range.1 hk)
     rwa [Fin.val_injective (hu.symm.trans hu'), Fin.val_injective (hv.symm.trans hv')]
 
+theorem Memory.HoldsDigraph.lt (h : s.HoldsDigraph G) {k : ℕ} (hk : k < s.nat "m") :
+    s.natArray "u" k < n ∧ s.natArray "v" k < n := by
+  obtain ⟨i, j, -, hu, hv⟩ := h.exists_adj hk
+  exact ⟨hu ▸ i.isLt, hv ▸ j.isLt⟩
+
+/-- The weight of the edges that leave a vertex. -/
+theorem Memory.HoldsWeightedDigraph.weightBetween_left (h : s.HoldsWeightedDigraph G w)
+    (i : Fin n) : Weighted.weightBetween G w {i} univ =
+      ∑ k ∈ range (s.nat "m") with s.natArray "u" k = i, s.realArray "w" k := by
+  classical
+  rw [Weighted.weightBetween_eq, sum_singleton, ← sum_fiber (fun k hk => (h.lt hk).2)]
+  refine sum_congr rfl fun j _ => ?_
+  rw [← h.sum_weight i j]
+  simp only [and_comm]
+
+/-- The weight of the edges that enter a vertex. -/
+theorem Memory.HoldsWeightedDigraph.weightBetween_right (h : s.HoldsWeightedDigraph G w)
+    (j : Fin n) : Weighted.weightBetween G w univ {j} =
+      ∑ k ∈ range (s.nat "m") with s.natArray "v" k = j, s.realArray "w" k := by
+  classical
+  simp only [Weighted.weightBetween_eq, sum_singleton]
+  rw [← sum_fiber (fun k hk => (h.lt hk).1)]
+  exact sum_congr rfl fun i _ => (h.sum_weight i j).symm
+
+/-- The sum of the weights of the edges. -/
+theorem Memory.HoldsWeightedDigraph.sum_weights (h : s.HoldsWeightedDigraph G w) :
+    ∑ k ∈ range (s.nat "m"), s.realArray "w" k = Weighted.weightBetween G w univ univ := by
+  rw [Weighted.weightBetween_eq_sum_left]
+  simp only [h.weightBetween_left]
+  have := sum_fiber (n := n) (b := fun _ => 0) (f := s.realArray "w") (fun k hk => (h.lt hk).1) 0
+  simpa using this.symm
+
 end Directed
 
 end Charikar2000
