@@ -129,9 +129,9 @@ theorem lpValue_le_sum_edgeMin (hw : IsWeight G w) (h : LPFeasible G x y) :
 
 /-- **Lemma 2** (`lem:2`) for a graph with nonnegative weights.
 
-The paper supposes that `|E(r)| / |S(r)| ≥ v` for no `r`, and integrates `|E(r)| < v |S(r)|`. This
-inequality is not strict where `S(r)` is empty. The proof integrates `|E(r)| ≤ v' |S(r)|` instead,
-for the largest density `v'` of the sets `S(r)`. -/
+Departure from the paper: it supposes that `|E(r)| / |S(r)| ≥ v` for no `r`, and integrates
+`|E(r)| < v |S(r)|`. This inequality is not strict where `S(r)` is empty. The proof integrates
+`|E(r)| ≤ v' |S(r)|` instead, for the largest density `v'` of the sets `S(r)`. -/
 theorem lemma2 (hw : IsWeight G w) (h : LPFeasible G x y) :
     ∃ r > 0, lpValue G w x ≤ density G w (levelSet y r) := by
   obtain ⟨_, ⟨r, hr, rfl⟩, hmax⟩ := Set.exists_max_image (levelSet y '' Ioi 0) (density G w)

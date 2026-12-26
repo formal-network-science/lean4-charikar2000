@@ -21,7 +21,7 @@ The theorems are those of `Nagamochi1992.External.FredmanTarjan1984` in
 [lean4-nagamochi1992](https://github.com/formal-network-science/lean4-nagamochi1992), about programs of its
 machine. [`Heap.lean`](Heap.lean) runs these programs on the machine of this repository, with a prefix before
 the names of their registers and arrays, so that an algorithm can have several heaps. The result,
-`heapQueue p`, is one of the two instances of the interface `Queue` of
+`heapQueue p`, is one of the two instances of the interface [`Queue`](../../Programs/Queue.lean#L67) of
 [`Programs/Queue.lean`](../../Programs/Queue.lean).
 
 The argument that proves the theorems is not that of the source: the programs implement the hollow heap of

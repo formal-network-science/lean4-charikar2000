@@ -189,12 +189,12 @@ theorem disjoint_time : ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : Digraph 
 /-- **Abstract, Section 1.1** (`sec1:polynomial`). The complexity of computing `d(G)` exactly: a
 program finds sets `S, T` that maximize `d(S, T)` in polynomial time.
 
-Departure from the paper: it gives Theorem 3 and no argument for the running time, which rests on the
-solution of linear programs in polynomial time, neither stated nor cited there. The program does not
-solve the linear programs `LP(c)`. For each pair of sizes `a, b` it assigns copies of the edges to
-their ends and balances the loads, weighted by `a` and `b`, by a local search. The loads bound the
-densities of the pairs of sets of these sizes as in Lemma 7, and one of the level sets of the loads
-attains the bound up to an error that is too small to matter. -/
+Departure from the paper: it gives Theorem 3 and no argument for the running time, which rests on
+the solution of linear programs in polynomial time, neither stated nor cited there. The program does
+not solve the linear programs `LP(c)`. For each pair of sizes `a, b` it assigns copies of the edges
+to their ends and balances the loads, weighted by `a` and `b`, by a local search. The loads bound
+the densities of the pairs of sets of these sizes as in Lemma 7, and one of the level sets of the
+loads attains the bound up to an error less than the gap between two different densities. -/
 theorem maxDirectedDensity_time_polynomial : ∃ (P : Program) (C k : ℕ), ∀ (n : ℕ)
     (G : Digraph (Fin n)) (s : Memory), s.HoldsDigraph G → ∃ t s', Runs P s t s' ∧
       t ≤ C * (n + 1) ^ k ∧

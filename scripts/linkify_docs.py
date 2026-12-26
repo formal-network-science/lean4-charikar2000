@@ -42,10 +42,9 @@ from pathlib import Path
 DOCS = ['README.md',
         'docs/Charikar2000/REPORT.md',
         'docs/Charikar2000/CREDITS.md',
+        'Charikar2000/Basic/README.md',
         'Charikar2000/External/README.md',
-        'Charikar2000/External/FredmanTarjan1984/README.md',
-        'Charikar2000/External/MaxFlowMinCut/README.md',
-        'Charikar2000/External/NagamochiIbaraki1992Sparse/README.md']
+        'Charikar2000/External/FredmanTarjan1984/README.md']
 # Namespaces in which the documents name declarations without their prefix, most specific last:
 # the paper's library, then its Challenge.
 NAMESPACES = []

@@ -1,9 +1,8 @@
 # General mathematics
 
-Lemmas that say nothing about network science, filed by field as Mathlib files them
-(`Combinatorics/`, `Probability/`, … in `Charikar2000/Basic/`) and named as Mathlib would name
-them, so that they can be contributed to Mathlib. They import only Mathlib.
+Lemmas that say nothing about networks, filed as Mathlib files them. They import only Mathlib.
 
-Before adding one, search Mathlib and lean4-netsci (`NetworkScience/ForMathlib/`): a lemma that a
-second repository of the collection needs moves up the tree, to the lowest hub above both
-(lean4-netsci, docs/CONVENTIONS.md, Section 4).
+| Module | Contents |
+| --- | --- |
+| [`LinearAlgebra/LinearProgram.lean`](LinearAlgebra/LinearProgram.lean) | linear programs in canonical form, their duals, weak duality |
+| [`MeasureTheory/Level.lean`](MeasureTheory/Level.lean) | a sum of nonnegative numbers as the integral of a step function over the levels, and the Cauchy–Schwarz inequality for square roots |

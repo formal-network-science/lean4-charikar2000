@@ -184,8 +184,11 @@ theorem integrableOn_sqrt_card (s t : V → ℝ) :
   have h2 : (0 : ℝ) ≤ #(levelSet t r) := Nat.cast_nonneg _
   exact Real.sqrt_le_iff.2 ⟨add_nonneg h1 h2, by simp only [Pi.add_apply]; nlinarith⟩
 
-/-- **Lemma 6** (`lem:6`) for a graph with nonnegative weights. As in Lemma 2, the proof integrates
-`|E(r)| ≤ v' √(|S(r)||T(r)|)`, for the largest density `v'` of the pairs `S(r), T(r)`. -/
+/-- **Lemma 6** (`lem:6`) for a graph with nonnegative weights.
+
+Departure from the paper: as in Lemma 2, its strict inequality needs a set of `r` of positive length
+with `S(r)` and `T(r)` not empty. The proof integrates `|E(r)| ≤ v' √(|S(r)||T(r)|)`, for the
+largest density `v'` of the pairs `S(r), T(r)`. -/
 theorem lemma6 (hw : IsDirectedWeight G w) (h : DirectedLPFeasible G c x s t) :
     ∃ r > 0, directedLPValue G w x ≤ directedDensity G w (levelSet s r) (levelSet t r) := by
   obtain ⟨_, ⟨r, hr, rfl⟩, hmax⟩ := Set.exists_max_image

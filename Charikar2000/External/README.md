@@ -1,12 +1,13 @@
-# The results the paper cites
+# The results from prior work
 
-One directory per source, `Charikar2000/External/<Source>/`, with modules
-`Charikar2000.External.<Source>.…`,
-declarations in the namespace `External.<Source>`, and a `README.md` giving the source, the
-statement, and how the paper uses it. Each result is stated in its source's terms and proved
-(formalize-math-paper, Phase 5). These modules import Mathlib, `Charikar2000/Basic/` and the libraries
-this repository requires, never the paper's library.
+The results of other works that the proofs use, one directory for each source.
 
-A source that another repository of the collection already formalizes (lean4-netsci, a hub's
-library, or the repository of a paper) is not formalized again: its statement here is proved from
-that repository's theorem (lean4-netsci, docs/CONVENTIONS.md, Sections 4 and 6).
+| Directory | Result | Where the paper uses it |
+| --- | --- | --- |
+| [`FredmanTarjan1984/`](FredmanTarjan1984) | a heap with constant amortized time for the improvement of a key, and logarithmic for the deletion of a best item | the running times `O(m + n log n)`, pp. 89 and 94 |
+
+The theorems about the heap are those of
+[lean4-nagamochi1992](https://github.com/formal-network-science/lean4-nagamochi1992). The module here runs its
+programs on the machine of this repository, and imports the modules that define the machine and the interface
+of a priority queue, [`Machine/`](../Machine) and [`Programs/Queue.lean`](../Programs/Queue.lean). It imports
+no result of the paper.
