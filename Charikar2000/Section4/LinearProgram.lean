@@ -303,13 +303,14 @@ theorem theorem3 [Nonempty V] (hw : IsDirectedWeight G w) {C : Set ℝ} (hC : ra
 /-- **Theorem 3** (`thm:3.computed`), the second part, for a graph with nonnegative weights. -/
 theorem theorem3_computed [Nonempty V] (hw : IsDirectedWeight G w) {C : Set ℝ}
     (hC : ratios V ⊆ C) {x : ℝ → V → V → ℝ} {s t : ℝ → V → ℝ}
-    (h : ∀ c ∈ C, DirectedLPOptimal G w c (x c) (s c) (t c)) :
-    ∃ c ∈ C, ∃ r ∈ range (s c) ∪ range (t c),
+    (h : ∀ c ∈ C, DirectedLPOptimal G w c (x c) (s c) (t c)) {c : ℝ} (hc : c ∈ C)
+    (hmax : ∀ c' ∈ C, directedLPValue G w (x c') ≤ directedLPValue G w (x c)) :
+    ∃ r ∈ range (s c) ∪ range (t c),
       directedDensity G w (levelSet (s c) r) (levelSet (t c) r) = maxDirectedDensity G w := by
-  obtain ⟨c, hc, hle⟩ := exists_ratio_maxDirectedDensity_le hw
-  obtain ⟨r, hr, hr'⟩ := lemma6_levels hw (h c (hC hc)).feasible
-  exact ⟨c, hC hc, r, hr, (directedDensity_le_maxDirectedDensity G w _ _).antisymm
-    ((hle _ _ _ (h c (hC hc))).trans hr')⟩
+  obtain ⟨⟨c', hc', x', s', t', h', hv⟩, -⟩ := theorem3 hw hC
+  obtain ⟨r, hr, hr'⟩ := lemma6_levels hw (h c hc).feasible
+  exact ⟨r, hr, (directedDensity_le_maxDirectedDensity G w _ _).antisymm
+    (hv.trans_le (((h c' hc').le_value _ _ _ h'.feasible).trans ((hmax c' hc').trans hr')))⟩
 
 end Weighted
 
@@ -442,14 +443,16 @@ theorem theorem3 [Nonempty V] (G : Digraph V) {C : Set ℝ} (hC : ratios V ⊆ C
     maxDirectedDensity_eq_weighted] using Weighted.theorem3 (Weighted.isDirectedWeight_one G) hC
 
 /-- **Theorem 3** (`thm:3.computed`). Sets `S, T` maximizing `d(S, T)` can be computed from the
-optimal solutions to the linear programs `LP(c)`: one of the pairs `S(r), T(r)` of one of these
-solutions, with `r = s_i` or `r = t_j`, maximizes `d`. -/
+optimal solutions to the linear programs `LP(c)`: for each `c` that maximizes the optimal value, one
+of the pairs `S(r), T(r)` of the solution, with `r = s_i` or `r = t_j`, maximizes `d`. -/
 theorem theorem3_computed [Nonempty V] {C : Set ℝ} (hC : ratios V ⊆ C) {x : ℝ → V → V → ℝ}
-    {s t : ℝ → V → ℝ} (h : ∀ c ∈ C, DirectedLPOptimal G c (x c) (s c) (t c)) :
-    ∃ c ∈ C, ∃ r ∈ range (s c) ∪ range (t c),
+    {s t : ℝ → V → ℝ} (h : ∀ c ∈ C, DirectedLPOptimal G c (x c) (s c) (t c)) {c : ℝ} (hc : c ∈ C)
+    (hmax : ∀ c' ∈ C, directedLPValue G (x c') ≤ directedLPValue G (x c)) :
+    ∃ r ∈ range (s c) ∪ range (t c),
       directedDensity G (levelSet (s c) r) (levelSet (t c) r) = maxDirectedDensity G := by
-  simp only [directedDensity_eq_weighted, maxDirectedDensity_eq_weighted]
-  exact Weighted.theorem3_computed (Weighted.isDirectedWeight_one G) hC fun c hc =>
-    directedLPOptimal_iff_weighted.1 (h c hc)
+  simp only [directedDensity_eq_weighted, maxDirectedDensity_eq_weighted,
+    directedLPValue_eq_weighted] at hmax ⊢
+  exact Weighted.theorem3_computed (Weighted.isDirectedWeight_one G) hC
+    (fun c hc => directedLPOptimal_iff_weighted.1 (h c hc)) hc hmax
 
 end Charikar2000

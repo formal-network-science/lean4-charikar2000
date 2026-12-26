@@ -51,14 +51,15 @@ theorem theorem3 {V : Type*} [Fintype V] [Nonempty V] (G : Digraph V) {C : Set �
   ⟨Charikar2000.exists_directedLPOptimal G, Charikar2000.theorem3 G hC⟩
 
 /-- **Theorem 3**. Sets `S, T` maximizing `d(S, T)` can be computed from the optimal solutions to
-the linear programs `LP(c)`: one of the pairs `S(r), T(r)` of one of these solutions, with `r = s_i`
-or `r = t_j`, maximizes `d`. -/
+the linear programs `LP(c)`: for each `c` that maximizes the optimal value, one of the pairs
+`S(r), T(r)` of the solution, with `r = s_i` or `r = t_j`, maximizes `d`. -/
 theorem theorem3_computed {V : Type*} [Fintype V] [Nonempty V] {G : Digraph V} {C : Set ℝ}
     (hC : ratios V ⊆ C) {x : ℝ → V → V → ℝ} {s t : ℝ → V → ℝ}
-    (h : ∀ c ∈ C, DirectedLPOptimal G c (x c) (s c) (t c)) :
-    ∃ c ∈ C, ∃ r ∈ range (s c) ∪ range (t c),
+    (h : ∀ c ∈ C, DirectedLPOptimal G c (x c) (s c) (t c)) {c : ℝ} (hc : c ∈ C)
+    (hmax : ∀ c' ∈ C, directedLPValue G (x c') ≤ directedLPValue G (x c)) :
+    ∃ r ∈ range (s c) ∪ range (t c),
       directedDensity G (levelSet (s c) r) (levelSet (t c) r) = maxDirectedDensity G :=
-  Charikar2000.theorem3_computed hC h
+  Charikar2000.theorem3_computed hC h hc hmax
 
 /-- **Theorem 4**. The greedy algorithm, run for each possible value of the ratio `|S| / |T|`, gives
 a 2-approximation for `d(G)`: it returns a pair of sets, and each pair that it can return has at

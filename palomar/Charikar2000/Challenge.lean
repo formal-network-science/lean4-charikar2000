@@ -31,7 +31,8 @@ its main results, with `sorry` proofs.
 * `theorem3` and `theorem3_computed` are the two parts of Theorem 3: `d(G)` is the largest of the
   optimal values of the linear programs `LP(c)`, (11)-(16), for `c` in a set that contains the
   possible values of `|S| / |T|`, and one of the pairs `{i : s_i ≥ r}, {j : t_j ≥ r}`, where `r` is
-  a value of `s` or `t` in an optimal solution of one of the programs, has the maximum density.
+  a value of `s` or `t` in an optimal solution of a program with the largest optimal value, has the
+  maximum density.
   Both need a vertex.
 * `theorem4`: the greedy algorithm for `d(G)`, run for each possible value of `|S| / |T|`, has an
   approximation ratio of 2. This needs a vertex. The algorithms do not return empty sets, unless `V`
@@ -44,9 +45,10 @@ its main results, with `sorry` proofs.
   its complexity. A bound `O(f)` means: there are
   one program and one constant `C` such that, on every input, the program halts within `C · f` steps
   with a right output. The programs are those of a random-access machine with unit costs, defined
-  below, whose memory outside the input is arbitrary. `log` is `Nat.log 2`, the integer part of the
-  binary logarithm. A program takes at least one step, so that `f + 1` stands for `f`, which can be
-  `0` for a graph with at most one vertex. `runs_unique` says that the machine is deterministic.
+  below, whose memory outside the input is arbitrary. In these bounds `log` is `Nat.log 2`, the
+  integer part of the binary logarithm. A program takes at least one step, so that `f + 1` stands
+  for `f`, which can be `0` for a graph with at most one vertex. `runs_unique` says that the machine
+  is deterministic.
 -/
 
 @[expose] public section
@@ -206,9 +208,10 @@ registers and arrays of natural numbers, which can be addresses, and registers a
 numbers. A program can copy, compare, and address indirectly. On natural numbers it can only add or
 subtract one, so that the natural numbers it computes exceed those of the memory at the start by at
 most a constant times the number of steps. The four operations on real numbers have unit cost,
-whatever the size of the numbers: a program cannot take advantage of it to compute with integers,
-since it cannot round a real number, nor turn one into a natural number or an address, and its only
-real constants are `0` and `1`. As in Lean, `0 - 1 = 0` for natural numbers, and `a / 0 = 0`. -/
+whatever the size of the numbers, so that the bounds are those of a real random-access machine:
+repeated multiplications make very large numbers in a few steps. No instruction rounds a real number
+or turns one into a natural number, and the only real constants are `0` and `1`. As in Lean,
+`0 - 1 = 0` for natural numbers, and `a / 0 = 0`. -/
 
 section Machine
 
@@ -376,12 +379,13 @@ theorem theorem3 {V : Type*} [Fintype V] [Nonempty V] (G : Digraph V) {C : Set �
   sorry
 
 /-- **Theorem 3**. Sets `S, T` maximizing `d(S, T)` can be computed from the optimal solutions to
-the linear programs `LP(c)`: one of the pairs `S(r), T(r)` of one of these solutions, with `r = s_i`
-or `r = t_j`, maximizes `d`. -/
+the linear programs `LP(c)`: for each `c` that maximizes the optimal value, one of the pairs
+`S(r), T(r)` of the solution, with `r = s_i` or `r = t_j`, maximizes `d`. -/
 theorem theorem3_computed {V : Type*} [Fintype V] [Nonempty V] {G : Digraph V} {C : Set ℝ}
     (hC : ratios V ⊆ C) {x : ℝ → V → V → ℝ} {s t : ℝ → V → ℝ}
-    (h : ∀ c ∈ C, DirectedLPOptimal G c (x c) (s c) (t c)) :
-    ∃ c ∈ C, ∃ r ∈ range (s c) ∪ range (t c),
+    (h : ∀ c ∈ C, DirectedLPOptimal G c (x c) (s c) (t c)) {c : ℝ} (hc : c ∈ C)
+    (hmax : ∀ c' ∈ C, directedLPValue G (x c') ≤ directedLPValue G (x c)) :
+    ∃ r ∈ range (s c) ∪ range (t c),
       directedDensity G (levelSet (s c) r) (levelSet (t c) r) = maxDirectedDensity G := by
   sorry
 
@@ -443,7 +447,9 @@ theorem directedGreedy_time_heap : ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G
   sorry
 
 /-- **Abstract, Section 1.1**. The complexity of computing `d(G)` exactly: a program finds sets
-`S, T` that maximize `d(S, T)` in polynomial time. -/
+`S, T` that maximize `d(S, T)` in polynomial time. The paper reduces the computation to the linear
+programs of Theorem 3 and gives no argument for the running time. The program that proves this
+theorem does not solve linear programs. -/
 theorem maxDirectedDensity_time_polynomial : ∃ (P : Program) (C k : ℕ), ∀ (n : ℕ)
     (G : Digraph (Fin n)) (s : Memory), s.HoldsDigraph G → ∃ t s', Runs P s t s' ∧
       t ≤ C * (n + 1) ^ k ∧

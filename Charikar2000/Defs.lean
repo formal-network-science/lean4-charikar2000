@@ -173,9 +173,10 @@ registers and arrays of natural numbers, which can be addresses, and registers a
 numbers. A program can copy, compare, and address indirectly. On natural numbers it can only add or
 subtract one, so that the natural numbers it computes exceed those of the memory at the start by at
 most a constant times the number of steps. The four operations on real numbers have unit cost,
-whatever the size of the numbers: a program cannot take advantage of it to compute with integers,
-since it cannot round a real number, nor turn one into a natural number or an address, and its only
-real constants are `0` and `1`. As in Lean, `0 - 1 = 0` for natural numbers, and `a / 0 = 0`. -/
+whatever the size of the numbers, so that the bounds are those of a real random-access machine:
+repeated multiplications make very large numbers in a few steps. No instruction rounds a real number
+or turns one into a natural number, and the only real constants are `0` and `1`. As in Lean,
+`0 - 1 = 0` for natural numbers, and `a / 0 = 0`. -/
 
 section Machine
 

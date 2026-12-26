@@ -33,17 +33,19 @@ theorem weights [Nonempty V] :
           v = Weighted.directedLPValue G w x} (Weighted.maxDirectedDensity G w) ∧
         ∀ (x : ℝ → V → V → ℝ) (s t : ℝ → V → ℝ),
           (∀ c ∈ ratios V, Weighted.DirectedLPOptimal G w c (x c) (s c) (t c)) →
-            ∃ c ∈ ratios V, ∃ r ∈ range (s c) ∪ range (t c),
-              Weighted.directedDensity G w (levelSet (s c) r) (levelSet (t c) r) =
-                Weighted.maxDirectedDensity G w) ∧
+            ∀ c ∈ ratios V, (∀ c' ∈ ratios V,
+              Weighted.directedLPValue G w (x c') ≤ Weighted.directedLPValue G w (x c)) →
+                ∃ r ∈ range (s c) ∪ range (t c),
+                  Weighted.directedDensity G w (levelSet (s c) r) (levelSet (t c) r) =
+                    Weighted.maxDirectedDensity G w) ∧
       ((∃ S T, Weighted.IsDirectedGreedyOutput G w (ratios V) S T) ∧
         ∀ S T, Weighted.IsDirectedGreedyOutput G w (ratios V) S T →
           Weighted.maxDirectedDensity G w ≤ 2 * Weighted.directedDensity G w S T) := by
   exact ⟨fun G w hw => ⟨⟨(Weighted.theorem1 hw).1, fun x y h =>
       ⟨(Weighted.theorem1 hw).2 x y h, Weighted.theorem1_computed hw h⟩⟩,
     Weighted.exists_isGreedyOutput hw, fun S => Weighted.theorem2 hw⟩, fun G w hw =>
-    ⟨⟨Weighted.exists_directedLPOptimal hw, Weighted.theorem3 hw subset_rfl, fun x s t h =>
-      Weighted.theorem3_computed hw subset_rfl h⟩, Weighted.exists_isDirectedGreedyOutput hw
+    ⟨⟨Weighted.exists_directedLPOptimal hw, Weighted.theorem3 hw subset_rfl, fun x s t h c hc =>
+      Weighted.theorem3_computed hw subset_rfl h hc⟩, Weighted.exists_isDirectedGreedyOutput hw
         ⟨_, univ, univ, univ_nonempty, univ_nonempty, rfl⟩, fun S T => Weighted.theorem4 hw⟩⟩
 
 /-! ### Disjoint sets -/

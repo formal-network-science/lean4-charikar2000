@@ -69,7 +69,8 @@ theorem greedy_time_quadratic : ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : 
   exact ⟨_, s₂, .seq hr₁ hr₂, by nlinarith, isGreedyOutput_iff_weighted.2 hS⟩
 
 /-- **Section 3** (`sec3:time.heap`). Using a heap, the greedy algorithm for `f(G)` runs in
-`O(m + n log n)` time for a graph with `n` vertices and `m` edges. -/
+`O(m + n log n)` time for a graph with `n` vertices and `m` edges. The heap is a hollow heap, which
+has the amortized bounds of the Fibonacci heaps that the paper names. -/
 theorem greedy_time_heap : ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : SimpleGraph (Fin n))
     (s : Memory), s.HoldsGraph G → ∃ t s', Runs P s t s' ∧
       t ≤ C * (#(inducedEdges G univ) + n * Nat.log 2 n + 1) ∧
@@ -154,7 +155,8 @@ theorem directedGreedy_time_quadratic : ∃ (P : Program) (C : ℕ), ∀ (n : �
   exact ⟨_, s₂, .seq hr₁ hr₂, by nlinarith, isDirectedGreedyOutput_iff_weighted.2 hS⟩
 
 /-- **Section 5.2** (`sec5:time.heap`). Using heaps, the greedy algorithm for `d(G)` for a
-particular value of `c` runs in `O(m + n log n)` time. -/
+particular value of `c` runs in `O(m + n log n)` time. The heaps are hollow heaps, as for
+`f(G)`. -/
 theorem directedGreedy_time_heap : ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : Digraph (Fin n))
     (c : ℝ), 0 < c → ∀ s : Memory, s.HoldsDigraph G → s.real "c" = c → ∃ t s', Runs P s t s' ∧
       t ≤ C * (#(edgesBetween G univ univ) + n * Nat.log 2 n + 1) ∧
@@ -189,8 +191,10 @@ program finds sets `S, T` that maximize `d(S, T)` in polynomial time.
 
 Departure from the paper: it gives Theorem 3 and no argument for the running time, which rests on the
 solution of linear programs in polynomial time, neither stated nor cited there. The program does not
-solve the linear programs `LP(c)`. It approximates solutions of their duals by a local search, and
-rounds them by level sets, as Lemma 6 does for `LP(c)`. -/
+solve the linear programs `LP(c)`. For each pair of sizes `a, b` it assigns copies of the edges to
+their ends and balances the loads, weighted by `a` and `b`, by a local search. The loads bound the
+densities of the pairs of sets of these sizes as in Lemma 7, and one of the level sets of the loads
+attains the bound up to an error that is too small to matter. -/
 theorem maxDirectedDensity_time_polynomial : ∃ (P : Program) (C k : ℕ), ∀ (n : ℕ)
     (G : Digraph (Fin n)) (s : Memory), s.HoldsDigraph G → ∃ t s', Runs P s t s' ∧
       t ≤ C * (n + 1) ^ k ∧

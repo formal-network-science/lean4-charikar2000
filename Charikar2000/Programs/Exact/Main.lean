@@ -6,12 +6,15 @@ public import Charikar2000.Weighted.Basic
 /-! # The exact computation of `d(G)` in polynomial time
 
 The paper settles the complexity of computing `d(G)` by Theorem 3, which reduces it to linear
-programs. The program of this module does not solve these linear programs: it is an elementary one. For each pair `a, b` of possible
-sizes of the two sets, it approximates a solution of the dual of `LP(c)`, for `c = a / b`, by an
-assignment of copies of the edges to their ends, as in Lemma 7: a local search moves copies until
-the loads are balanced. Then it rounds the loads by level sets, as in Lemma 6. With enough copies of
-each edge, the error is smaller than the difference between the squares of two different densities,
-so that the best level sets have the maximum density. -/
+programs. The program of this module is an elementary one, which does not solve them. For each pair
+`a, b` of possible sizes of the two sets, it splits each edge into copies and assigns them to its
+ends. The load of a vertex is the number of its copies, times `a` for a tail and times `b` for a
+head. A local search moves copies until the loads of the ends of each edge are balanced. As in
+Lemma 7, the largest load bounds the densities of the pairs of sets of sizes `a` and `b`. For a load
+`r` just below which there is no other load, the vertices of load at least `r` have a density that
+attains the bound up to an error. With enough copies of each edge, the error is smaller than the
+difference between the squares of two different densities, so that the best of these pairs has the
+maximum density. -/
 
 @[expose] public section
 
