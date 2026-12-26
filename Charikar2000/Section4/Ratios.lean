@@ -224,9 +224,13 @@ yields a `(1 + ε)`-approximation, both for the value and for the sets. -/
 theorem remark1 [Nonempty V] {G : Digraph V} {ε : ℝ} (hε : 0 < ε) {C : Set ℝ}
     (hpos : ∀ c ∈ C, 0 < c) (hC : ∀ q ∈ ratios V, ∃ c ∈ C, c ≤ (1 + ε) * q ∧ q ≤ (1 + ε) * c)
     {x : ℝ → V → V → ℝ} {s t : ℝ → V → ℝ} (h : ∀ c ∈ C, DirectedLPOptimal G c (x c) (s c) (t c)) :
-    ∃ c ∈ C, maxDirectedDensity G ≤ (1 + ε) * directedLPValue G (x c) ∧
-      ∃ r ∈ range (s c) ∪ range (t c), maxDirectedDensity G ≤
-        (1 + ε) * directedDensity G (levelSet (s c) r) (levelSet (t c) r) := by
+    (∀ c ∈ C, directedLPValue G (x c) ≤ maxDirectedDensity G) ∧
+      ∃ c ∈ C, maxDirectedDensity G ≤ (1 + ε) * directedLPValue G (x c) ∧
+        ∃ r ∈ range (s c) ∪ range (t c), maxDirectedDensity G ≤
+          (1 + ε) * directedDensity G (levelSet (s c) r) (levelSet (t c) r) := by
+  refine ⟨fun c hc => ?_, ?_⟩
+  · obtain ⟨r, -, hr⟩ := lemma6 (h c hc).feasible
+    exact hr.trans (directedDensity_le_maxDirectedDensity G _ _)
   simp only [directedDensity_eq_weighted, maxDirectedDensity_eq_weighted,
     directedLPValue_eq_weighted]
   exact Weighted.remark1 (Weighted.isDirectedWeight_one G) hε hpos hC fun c hc =>

@@ -58,7 +58,8 @@ inductive GreedyRun (G : SimpleGraph V) (w : Sym2 V → ℝ) : List (Finset V) �
 
 /-- The greedy algorithm can return `S`. -/
 def IsGreedyOutput (G : SimpleGraph V) (w : Sym2 V → ℝ) (S : Finset V) : Prop :=
-  ∃ l, GreedyRun G w l ∧ ∅ ∈ l ∧ S ∈ l ∧ ∀ S' ∈ l, density G w S' ≤ density G w S
+  (Nonempty V → S.Nonempty) ∧
+    ∃ l, GreedyRun G w l ∧ ∅ ∈ l ∧ S ∈ l ∧ ∀ S' ∈ l, density G w S' ≤ density G w S
 
 end Undirected
 
@@ -114,10 +115,11 @@ inductive DirectedGreedyRun (G : Digraph V) (w : V → V → ℝ) (c : ℝ) :
 
 /-- The greedy algorithm, run for each value `c` of the set `C`, can return the pair `(S, T)`. -/
 def IsDirectedGreedyOutput (G : Digraph V) (w : V → V → ℝ) (C : Set ℝ) (S T : Finset V) : Prop :=
-  ∃ l : ℝ → List (Finset V × Finset V),
-    (∀ c ∈ C, DirectedGreedyRun G w c (l c) ∧ ∃ p ∈ l c, p.1 = ∅ ∨ p.2 = ∅) ∧
-    (∃ c ∈ C, (S, T) ∈ l c) ∧
-    ∀ c ∈ C, ∀ p ∈ l c, directedDensity G w p.1 p.2 ≤ directedDensity G w S T
+  (Nonempty V → S.Nonempty ∧ T.Nonempty) ∧
+    ∃ l : ℝ → List (Finset V × Finset V),
+      (∀ c ∈ C, DirectedGreedyRun G w c (l c) ∧ ∃ p ∈ l c, p.1 = ∅ ∨ p.2 = ∅) ∧
+      (∃ c ∈ C, (S, T) ∈ l c) ∧
+      ∀ c ∈ C, ∀ p ∈ l c, directedDensity G w p.1 p.2 ≤ directedDensity G w S T
 
 end Directed
 

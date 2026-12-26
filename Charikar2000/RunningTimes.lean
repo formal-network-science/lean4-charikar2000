@@ -118,15 +118,24 @@ theorem directedGreedy_time_heap : ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G
 
 /-! ### Disjoint sets -/
 
-/-- **Section 6** (`sec6:disjoint.time`). The disjoint sets of `exists_disjoint` can be computed
-from the sets `S` and `T` in `O(n + m)` time. -/
-theorem disjoint_time : ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : Digraph (Fin n)),
-    (∀ i, ¬ G.Adj i i) → ∀ s : Memory, s.HoldsDigraph G → ∃ t s', Runs P s t s' ∧
-      t ≤ C * (n + #(edgesBetween G univ univ) + 1) ∧
-        s'.marked n "S'" ⊆ s.marked n "S" ∧ s'.marked n "T'" ⊆ s.marked n "T" ∧
-          Disjoint (s'.marked n "S'") (s'.marked n "T'") ∧
-            directedDensity G (s.marked n "S") (s.marked n "T") ≤
-              4 * directedDensity G (s'.marked n "S'") (s'.marked n "T'") := by
+/-- **Section 6** (`sec6:disjoint.time`). The disjoint sets of `disjoint_approximation` can be
+computed from the sets `S` and `T`, given as arrays, in `O(n + m)` time. -/
+theorem disjoint_time : ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : Digraph (Fin n)) (s : Memory),
+    s.HoldsDigraph G → ∃ t s', Runs P s t s' ∧ t ≤ C * (n + #(edgesBetween G univ univ) + 1) ∧
+      s'.marked n "S'" ⊆ s.marked n "S" ∧ s'.marked n "T'" ⊆ s.marked n "T" ∧
+        Disjoint (s'.marked n "S'") (s'.marked n "T'") ∧
+          directedDensity (withoutLoops G) (s.marked n "S") (s.marked n "T") ≤
+            4 * directedDensity G (s'.marked n "S'") (s'.marked n "T'") := by
+  sorry
+
+/-! ### The exact computation of `d(G)` -/
+
+/-- **Abstract, Section 1.1** (`sec1:polynomial`). The complexity of computing `d(G)` exactly: a
+program finds sets `S, T` that maximize `d(S, T)` in polynomial time. -/
+theorem maxDirectedDensity_time_polynomial : ∃ (P : Program) (C k : ℕ), ∀ (n : ℕ)
+    (G : Digraph (Fin n)) (s : Memory), s.HoldsDigraph G → ∃ t s', Runs P s t s' ∧
+      t ≤ C * (n + 1) ^ k ∧
+        directedDensity G (s'.marked n "S") (s'.marked n "T") = maxDirectedDensity G := by
   sorry
 
 end Charikar2000

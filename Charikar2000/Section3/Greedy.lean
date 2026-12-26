@@ -205,13 +205,25 @@ theorem GreedyRun.exists_empty_mem {S : Finset V} {l : List (Finset V)}
     obtain ⟨i, hi, least⟩ := exists_min_image S (degreeIn G w S) (card_pos.1 (by omega))
     exact ih (.iteration h hi least) (by rw [card_erase_of_mem hi, hn, Nat.add_sub_cancel])
 
+theorem GreedyRun.univ_mem {l : List (Finset V)} (h : GreedyRun G w l) : univ ∈ l := by
+  induction h with
+  | start => simp
+  | iteration _ _ _ ih => exact List.mem_cons_of_mem _ ih
+
 /-- The greedy algorithm returns a set. -/
-theorem exists_isGreedyOutput (G : SimpleGraph V) (w : Sym2 V → ℝ) :
-    ∃ S, IsGreedyOutput G w S := by
+theorem exists_isGreedyOutput (hw : IsWeight G w) : ∃ S, IsGreedyOutput G w S := by
   classical
   obtain ⟨l, hl, h0⟩ := GreedyRun.exists_empty_mem (.start (G := G) (w := w))
-  obtain ⟨S, hS, hmax⟩ := exists_max_image l.toFinset (density G w) ⟨∅, by simpa using h0⟩
-  exact ⟨S, l, hl, h0, by simpa using hS, by simpa using hmax⟩
+  rcases isEmpty_or_nonempty V with hV | hV
+  · exact ⟨∅, fun h => (not_isEmpty_iff.2 h hV).elim, l, hl, h0, h0, fun S' _ => by
+      rw [Subsingleton.elim S' ∅]⟩
+  · obtain ⟨S, hS, hmax⟩ := exists_max_image (l.toFinset.filter (·.Nonempty)) (density G w)
+      ⟨univ, mem_filter.2 ⟨List.mem_toFinset.2 hl.univ_mem, univ_nonempty⟩⟩
+    simp only [mem_filter, List.mem_toFinset] at hS hmax
+    refine ⟨S, fun _ => hS.2, l, hl, h0, hS.1, fun S' hS' => ?_⟩
+    rcases S'.eq_empty_or_nonempty with rfl | h
+    · simpa using density_nonneg hw S
+    · exact hmax S' ⟨hS', h⟩
 
 /-- Lemma 4 for a graph with nonnegative weights: twice a bound `v` on the densities of the sets
 that the greedy algorithm constructs bounds the loads. -/
@@ -236,7 +248,7 @@ theorem lemma4 (hw : IsWeight G w) {l : List (Finset V)} {a : Sym2 V → Option 
 /-- Theorem 2 for a graph with nonnegative weights. -/
 theorem theorem2 (hw : IsWeight G w) {S : Finset V} (h : IsGreedyOutput G w S) :
     maxDensity G w ≤ 2 * density G w S := by
-  obtain ⟨l, hl, h0, -, hmax⟩ := h
+  obtain ⟨-, l, hl, h0, -, hmax⟩ := h
   obtain ⟨a, ha⟩ := hl.exists_assigns
   exact lemma3 hw (ha.isAssignment h0) (mul_nonneg zero_le_two (density_nonneg hw S))
     (lemma4 hw hl ha hmax)
@@ -285,6 +297,6 @@ set, and each set that it can return has at least half of the maximum density. -
 theorem theorem2 (G : SimpleGraph V) :
     (∃ S, IsGreedyOutput G S) ∧ ∀ S, IsGreedyOutput G S → maxDensity G ≤ 2 * density G S := by
   simp only [isGreedyOutput_iff_weighted, maxDensity_eq_weighted, density_eq_weighted]
-  exact ⟨Weighted.exists_isGreedyOutput G _, fun S => Weighted.theorem2 (Weighted.isWeight_one G)⟩
+  exact ⟨Weighted.exists_isGreedyOutput (Weighted.isWeight_one G), fun S => Weighted.theorem2 (Weighted.isWeight_one G)⟩
 
 end Charikar2000

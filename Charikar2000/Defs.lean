@@ -77,9 +77,11 @@ inductive GreedyRun (G : SimpleGraph V) : List (Finset V) → Prop
       GreedyRun G (S.erase i :: S :: l)
 
 /-- The greedy algorithm can return `S`: it stops when its set is empty, and returns a set of
-maximum density among all the sets constructed. -/
+maximum density among all the sets constructed. The empty set, whose density the paper leaves
+undefined, is not returned unless `V` is empty. -/
 def IsGreedyOutput (G : SimpleGraph V) (S : Finset V) : Prop :=
-  ∃ l, GreedyRun G l ∧ ∅ ∈ l ∧ S ∈ l ∧ ∀ S' ∈ l, density G S' ≤ density G S
+  (Nonempty V → S.Nonempty) ∧
+    ∃ l, GreedyRun G l ∧ ∅ ∈ l ∧ S ∈ l ∧ ∀ S' ∈ l, density G S' ≤ density G S
 
 end Undirected
 
@@ -152,12 +154,14 @@ inductive DirectedGreedyRun (G : Digraph V) (c : ℝ) : List (Finset V × Finset
 
 /-- The greedy algorithm, run for each value `c` of the set `C`, can return the pair `(S, T)`: each
 run stops when one of its sets is empty, and `(S, T)` has the maximum density among all the pairs
-that the runs produce. -/
+that the runs produce. A pair with an empty set, whose density the paper leaves undefined, is not
+returned unless `V` is empty. -/
 def IsDirectedGreedyOutput (G : Digraph V) (C : Set ℝ) (S T : Finset V) : Prop :=
-  ∃ l : ℝ → List (Finset V × Finset V),
-    (∀ c ∈ C, DirectedGreedyRun G c (l c) ∧ ∃ p ∈ l c, p.1 = ∅ ∨ p.2 = ∅) ∧
-    (∃ c ∈ C, (S, T) ∈ l c) ∧
-    ∀ c ∈ C, ∀ p ∈ l c, directedDensity G p.1 p.2 ≤ directedDensity G S T
+  (Nonempty V → S.Nonempty ∧ T.Nonempty) ∧
+    ∃ l : ℝ → List (Finset V × Finset V),
+      (∀ c ∈ C, DirectedGreedyRun G c (l c) ∧ ∃ p ∈ l c, p.1 = ∅ ∨ p.2 = ∅) ∧
+      (∃ c ∈ C, (S, T) ∈ l c) ∧
+      ∀ c ∈ C, ∀ p ∈ l c, directedDensity G p.1 p.2 ≤ directedDensity G S T
 
 end Directed
 
@@ -166,8 +170,11 @@ end Directed
 The running times are those of programs on a random-access machine with unit costs. Its memory has
 registers and arrays of natural numbers, which can be addresses, and registers and arrays of real
 numbers. A program can copy, compare, and address indirectly. On natural numbers it can only add or
-subtract one, so that the numbers it computes exceed those of the input by at most a constant times
-the number of steps. The four operations on real numbers have unit cost. -/
+subtract one, so that the natural numbers it computes exceed those of the memory at the start by at
+most a constant times the number of steps. The four operations on real numbers have unit cost,
+whatever the size of the numbers: a program cannot take advantage of it to compute with integers,
+since it cannot round a real number, nor turn one into a natural number or an address, and its only
+real constants are `0` and `1`. As in Lean, `0 - 1 = 0` for natural numbers, and `a / 0 = 0`. -/
 
 section Machine
 
@@ -241,7 +248,7 @@ inductive Program
   | loop (b : Test) (P : Program)
 
 /-- `Runs P s t s'`: started on the memory `s`, the program `P` halts after `t` steps with the
-memory `s'`. Each assignment and each test takes one step. (A program is a fixed finite text, so
+memory `s'`. Each assignment, each test and each empty program takes one step. (A program is a fixed finite text, so
 that counting the operations inside its expressions would change `t` by a constant factor only.) -/
 inductive Runs : Program → Memory → ℕ → Memory → Prop
   | skip (s) : Runs .skip s 1 s

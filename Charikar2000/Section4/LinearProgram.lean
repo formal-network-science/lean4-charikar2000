@@ -336,21 +336,28 @@ theorem lemma6_levels [Nonempty V] (h : DirectedLPFeasible G c x s t) :
   simpa only [directedLPValue_eq_weighted, directedDensity_eq_weighted] using
     Weighted.lemma6_levels (Weighted.isDirectedWeight_one G) h
 
+/-- The graph with the vertices `0, 1` and the edge from `0` to `1`. -/
+def oneEdge : Digraph (Fin 2) := ⟨fun i j => i = 0 ∧ j = 1⟩
+
+theorem two_mem_ratios : (2 : ℝ) ∈ ratios (Fin 2) :=
+  ⟨univ, {0}, univ_nonempty, by simp, by simp⟩
+
 /-- **Section 4** (`sec4:ratio-differs`). The pair of sets that the proof of Lemma 6 gives need not
 satisfy `|S| / |T| = c`: for the graph with the vertices `0, 1` and the edge from `0` to `1`, and
 `c = 2`, an optimal solution of `LP(c)` has no pair `S(r), T(r)` with that ratio. -/
-theorem exists_levelSet_ratio_ne : ∃ (G : Digraph (Fin 2)), ∃ c ∈ ratios (Fin 2), ∃ x s t,
-    DirectedLPOptimal G c x s t ∧ ∀ r, (#(levelSet s r) : ℝ) / #(levelSet t r) ≠ c := by
+theorem levelSet_ratio_ne : (2 : ℝ) ∈ ratios (Fin 2) ∧ ∃ x s t,
+    DirectedLPOptimal oneEdge 2 x s t ∧ 0 < directedLPValue oneEdge x ∧
+      ∀ r, (#(levelSet s r) : ℝ) / #(levelSet t r) ≠ 2 := by
   have h2 : (0 : ℝ) < √2 := by positivity
-  let G : Digraph (Fin 2) := ⟨fun i j => i = 0 ∧ j = 1⟩
   let s : Fin 2 → ℝ := ![1 / √2, 0]
   let t : Fin 2 → ℝ := ![0, 1 / √2]
-  have hval : ∀ x : Fin 2 → Fin 2 → ℝ, directedLPValue G x = x 0 1 := fun x => by
-    rw [directedLPValue, show edgesBetween G univ univ = {(0, 1)} by
-      ext ⟨i, j⟩; simp [mem_edgesBetween, G]]
+  have hval : ∀ x : Fin 2 → Fin 2 → ℝ, directedLPValue oneEdge x = x 0 1 := fun x => by
+    rw [directedLPValue, show edgesBetween oneEdge univ univ = {(0, 1)} by
+      ext ⟨i, j⟩; simp [mem_edgesBetween, oneEdge]]
     simp
-  refine ⟨G, 2, ⟨univ, {0}, univ_nonempty, by simp, by simp⟩, fun _ _ => 1 / √2, s, t,
-    ⟨⟨?_, ?_, ?_, ?_, fun _ _ _ => by positivity, ?_, ?_⟩, fun x' s' t' h => ?_⟩, fun r => ?_⟩
+  refine ⟨two_mem_ratios, fun _ _ => 1 / √2, s, t,
+    ⟨⟨?_, ?_, ?_, ?_, fun _ _ _ => by positivity, ?_, ?_⟩, fun x' s' t' h => ?_⟩,
+    by rw [hval]; positivity, fun r => ?_⟩
   · rintro _ _ ⟨rfl, rfl⟩; simp [s]
   · rintro _ _ ⟨rfl, rfl⟩; simp [t]
   · simp only [s, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, add_zero]
@@ -367,6 +374,54 @@ theorem exists_levelSet_ratio_ne : ∃ (G : Digraph (Fin 2)), ∃ c ∈ ratios (
       simp [s, t, Fin.sum_univ_two, add_comm]
     rw [hcard]
     exact ((div_self_le_one _).trans_lt one_lt_two).ne
+
+/-- The linear program `LP(c)` in the variables `x' = √c x`, `s' = s / √c`, `t' = √c t`: its data
+are the numbers `0`, `1` and `c`, while those of `LP(c)` are irrational for most values of `c`. -/
+structure RationalLPFeasible (G : Digraph V) (c : ℝ) (x : V → V → ℝ) (s t : V → ℝ) : Prop where
+  edge_le_left : ∀ i j, G.Adj i j → x i j ≤ c * s i
+  edge_le_right : ∀ i j, G.Adj i j → x i j ≤ t j
+  sum_left_le : ∑ i, s i ≤ 1
+  sum_right_le : ∑ j, t j ≤ 1
+  edge_nonneg : ∀ i j, G.Adj i j → 0 ≤ x i j
+  left_nonneg : ∀ i, 0 ≤ s i
+  right_nonneg : ∀ j, 0 ≤ t j
+
+/-- **Section 4** (`sec4:rational`). `LP(c)` is equivalent to a linear program with the data `0`,
+`1` and `c`, whose value is `√c` times that of `LP(c)`, so that `d(G)` is given by linear programs
+with rational data. -/
+theorem directedLPFeasible_iff_rational (G : Digraph V) (hc : 0 < c) (x : V → V → ℝ)
+    (s t : V → ℝ) : (DirectedLPFeasible G c x s t ↔
+      RationalLPFeasible G c (fun i j => √c * x i j) (fun i => s i / √c) fun j => √c * t j) ∧
+        directedLPValue G (fun i j => √c * x i j) = √c * directedLPValue G x := by
+  have h : 0 < √c := Real.sqrt_pos.2 hc
+  have e : ∀ a, c * (a / √c) = √c * a := fun a => by
+    nth_rewrite 1 [← Real.mul_self_sqrt hc.le]
+    field_simp
+  refine ⟨⟨fun H => ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, fun H => ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩⟩, ?_⟩
+  · intro i j a
+    rw [e]
+    exact mul_le_mul_of_nonneg_left (H.1 i j a) h.le
+  · exact fun i j a => mul_le_mul_of_nonneg_left (H.2 i j a) h.le
+  · rw [← sum_div, div_le_one h]
+    exact H.3
+  · have := H.4
+    rwa [← mul_sum, ← le_div_iff₀' h]
+  · exact fun i j a => mul_nonneg h.le (H.5 i j a)
+  · exact fun i => div_nonneg (H.6 i) h.le
+  · exact fun i => mul_nonneg h.le (H.7 i)
+  · intro i j a
+    have := H.1 i j a
+    simp only [e] at this
+    exact le_of_mul_le_mul_left this h
+  · exact fun i j a => le_of_mul_le_mul_left (H.2 i j a) h
+  · have := H.3
+    rwa [← sum_div, div_le_one h] at this
+  · have := H.4
+    rwa [← mul_sum, ← le_div_iff₀' h] at this
+  · exact fun i j a => nonneg_of_mul_nonneg_right (H.5 i j a) h
+  · exact fun i => by simpa [h.ne'] using mul_nonneg (H.6 i) h.le
+  · exact fun i => nonneg_of_mul_nonneg_right (H.7 i) h
+  · simp [directedLPValue, mul_sum]
 
 /-- Each `LP(c)` has an optimal solution. -/
 theorem exists_directedLPOptimal (G : Digraph V) (c : ℝ) :
