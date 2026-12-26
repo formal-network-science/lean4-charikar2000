@@ -392,8 +392,8 @@ On the densest subgraph on `k` vertices, whose approximability the paper calls "
   hypothesis, which manuscripts of 2026 claim to refute. The revision of 2026, <https://arxiv.org/abs/1611.05991>,
   excludes the factor `2^{(log n)^{1-ε}}` under a weaker hypothesis on the time for 3SAT.
 
-The complexity of `d'(G)`, with disjoint `S` and `T`, is open as far as the search shows: Ma and coauthors (2021) list the
-problem of finding such sets among the directions for future work. The search found no published correction of the findings of Section 3.
+The search found no work that settles the complexity of `d'(G)`, with disjoint `S` and `T`. Ma and coauthors (2021) list
+the problem of finding such sets among the directions for future work. The search found no published correction of the findings of Section 3.
 
 ### Formalizations
 
