@@ -17,6 +17,34 @@ open Nagamochi1992.Programs (Chain)
 
 variable {q L a b : String} {n h M k : ℕ} {s : Memory}
 
+/-! ### The names of the programs -/
+
+/-- The registers and arrays that the programs use besides those under their prefixes. -/
+def mainNames : List String :=
+  ["n", "m", "u", "v", "w", "t", "b", "e", "z", "z'", "bd", "c", "S", "T", "k"]
+
+/-- No main name starts with `p`. -/
+def Fresh (p : String) : Prop := ∀ x ∈ mainNames, ∀ z, x ≠ p ++ z
+
+/-- `s` and `s'` agree on the main names. -/
+structure SameMain (s s' : Memory) : Prop where
+  nat : ∀ x ∈ mainNames, s'.nat x = s.nat x
+  natArray : ∀ x ∈ mainNames, s'.natArray x = s.natArray x
+  real : ∀ x ∈ mainNames, s'.real x = s.real x
+  realArray : ∀ x ∈ mainNames, s'.realArray x = s.realArray x
+
+theorem SameMain.trans {s s' s'' : Memory} (h : SameMain s s') (h' : SameMain s' s'') :
+    SameMain s s'' :=
+  ⟨fun x hx => (h'.nat x hx).trans (h.nat x hx),
+    fun x hx => (h'.natArray x hx).trans (h.natArray x hx),
+    fun x hx => (h'.real x hx).trans (h.real x hx),
+    fun x hx => (h'.realArray x hx).trans (h.realArray x hx)⟩
+
+theorem SameOutside.sameMain {s s' : Memory} (h : SameOutside q s s') (hq : Fresh q) :
+    SameMain s s' :=
+  ⟨fun x hx => h.nat x (hq x hx), fun x hx => h.natArray x (hq x hx),
+    fun x hx => h.real x (hq x hx), fun x hx => h.realArray x (hq x hx)⟩
+
 /-! ### The lists of entries -/
 
 /-- Makes an empty list for each vertex. The register `L.h` is the number of entries. -/

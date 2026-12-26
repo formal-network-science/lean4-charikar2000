@@ -24,21 +24,6 @@ open Finset
 
 variable {n : ℕ}
 
-/-! ### Weights in the memory -/
-
-/-- The memory holds the graph `G` with the weights `w`: the weight of the edge number `k` is the
-entry `k` of the array `w`. -/
-structure Memory.HoldsWeightedGraph (s : Memory) (G : SimpleGraph (Fin n))
-    (w : Sym2 (Fin n) → ℝ) : Prop extends s.HoldsGraph G where
-  weight : ∀ i j, G.Adj i j → ∀ k < s.nat "m",
-    s(s.natArray "u" k, s.natArray "v" k) = s(i.val, j.val) → s.realArray "w" k = w s(i, j)
-
-/-- The memory holds the directed graph `G` with the weights `w`. -/
-structure Memory.HoldsWeightedDigraph (s : Memory) (G : Digraph (Fin n))
-    (w : Fin n → Fin n → ℝ) : Prop extends s.HoldsDigraph G where
-  weight : ∀ i j, G.Adj i j → ∀ k < s.nat "m",
-    s.natArray "u" k = i → s.natArray "v" k = j → s.realArray "w" k = w i j
-
 /-! ### The greedy algorithm for `f(G)` -/
 
 /-- **Section 6** (`sec6:weights.time.quadratic`). For a graph with weights, the greedy algorithm

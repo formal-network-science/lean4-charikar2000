@@ -1,5 +1,6 @@
 module
 
+public import Charikar2000.Programs.Input
 public import Charikar2000.Programs.Setup
 public import Charikar2000.Section3.Greedy
 
@@ -15,13 +16,6 @@ of vertices left, and `bd` is the best density so far, reached at the time `b`. 
 namespace Charikar2000
 
 open Function Finset
-
-/-- The registers and arrays that the programs use besides those under their prefixes. -/
-def mainNames : List String :=
-  ["n", "m", "u", "v", "w", "t", "b", "e", "z", "z'", "bd", "c", "S", "T", "k"]
-
-/-- No main name starts with `p`. -/
-def Fresh (p : String) : Prop := ∀ x ∈ mainNames, ∀ z, x ≠ p ++ z
 
 variable {q L : String} {n : ℕ} {G : SimpleGraph (Fin n)} {w : Sym2 (Fin n) → ℝ}
 
@@ -191,6 +185,189 @@ theorem peelStep_spec {Q : Queue q} {B k Φ : ℕ} {len : Fin n → ℕ} {s : Me
     rintro S' hS'
     obtain rfl | hS' := List.mem_cons.1 hS'
     exacts [not_lt.1 hle, h.le S' hS']
+
+/-! ### The whole program -/
+
+/-- The entries of the lists: each edge has one in the list of each of its ends. -/
+def entries (s : Memory) (e : ℕ) : ℕ × ℕ × ℝ :=
+  if e < s.nat "m" then (s.natArray "v" e, s.natArray "u" e, s.realArray "w" e)
+  else (s.natArray "u" (e - s.nat "m"), s.natArray "v" (e - s.nat "m"),
+    s.realArray "w" (e - s.nat "m"))
+
+/-- The number of entries of the vertex `i`. -/
+noncomputable def entryCount (s : Memory) (i : Fin n) : ℕ :=
+  #{e ∈ range (0 + s.nat "m" + s.nat "m") | (entries s e).1 = i}
+
+open scoped Classical in
+/-- The lists of the entries hold the weights of the edges. -/
+theorem holdsLists_entries {s s' : Memory} (hw : IsWeight G w) (h : s.HoldsWeightedGraph G w)
+    (hs : HoldsEntries s' L n (entries s) (0 + s.nat "m" + s.nat "m")) :
+    HoldsLists s' L (entryCount (n := n) s) fun j i => if G.Adj j i then w s(j, i) else 0 := by
+  have hent : ∀ e < 0 + s.nat "m" + s.nat "m", (entries s e).2.1 < n ∧ 0 ≤ (entries s e).2.2 := by
+    intro e he
+    unfold entries
+    split_ifs with h'
+    · exact ⟨(h.lt h').1, h.weight_nonneg hw h'⟩
+    · exact ⟨(h.lt (by omega)).2, h.weight_nonneg hw (by omega)⟩
+  refine (congrArg (HoldsLists s' L (entryCount (n := n) s)) ?_).mpr (hs.holdsLists hent)
+  funext j i
+  rw [← h.sum_weight j i]
+  simp only [sum_filter]
+  rw [zero_add, sum_range_add]
+  congr 1
+  · exact sum_congr rfl fun k hk => by simp [entries, mem_range.1 hk]
+  · exact sum_congr rfl fun k hk => by simp [entries]
+
+theorem sum_entryCount {s : Memory} (h : s.HoldsWeightedGraph G w) :
+    ∑ i : Fin n, entryCount s i = 2 * s.nat "m" := by
+  refine (sum_card_entries fun e he => ?_).trans (by ring)
+  unfold entries
+  split_ifs with h'
+  · exact (h.lt h').2
+  · exact (h.lt (by omega)).1
+
+/-- The time of `peel`, for `n` vertices and `m` edges. -/
+def peelTime (Q : Queue q) (n m : ℕ) : ℕ :=
+  Q.startTime n (2 * m) + (Q.opTime + 5) * (2 * m) + n * (Q.deleteTime n (n + 2 * m) + 11) +
+    14 * n + 23 * m + 30
+
+theorem peel_spec {Q : Queue q} {s : Memory} (hw : IsWeight G w) (hq : Fresh q) (hL : Fresh L)
+    (hLq : Apart L q) (h : s.HoldsWeightedGraph G w) :
+    Within (peel Q L) s (peelTime Q n (s.nat "m")) fun s' =>
+      IsGreedyOutput G w (s'.marked n "S") := by
+  classical
+  obtain ⟨M, hM⟩ : ∃ M, s.nat "m" = M := ⟨_, rfl⟩
+  have hn := h.vertices
+  refine Within.of_wp ?_
+  rw [peelTime, hM, peel, wp_seq]
+  -- the totals and the lists
+  refine (totals_spec (by decide) hn hM).wp (by omega) ?_
+  rintro s₁ k₁ ⟨hz₁, he₁⟩ hf₁ hk₁
+  have hs₁ : ∀ x ∈ ["n", "m", "u", "v", "w"], s₁.nat x = s.nat x ∧ s₁.natArray x = s.natArray x ∧
+      s₁.realArray x = s.realArray x := by
+    intro x hx
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+    refine ⟨hf₁.nat _ ?_, hf₁.natArray _ ?_, hf₁.realArray _ ?_⟩ <;>
+      rcases hx with rfl | rfl | rfl | rfl | rfl <;>
+        simp [totals, Program.forLt, Program.natWrites, Program.natArrayWrites,
+          Program.realArrayWrites]
+  obtain ⟨hn₁, -, -⟩ := hs₁ "n" (by simp)
+  obtain ⟨hm₁, -, -⟩ := hs₁ "m" (by simp)
+  obtain ⟨-, hu₁, -⟩ := hs₁ "u" (by simp)
+  obtain ⟨-, hv₁, -⟩ := hs₁ "v" (by simp)
+  obtain ⟨-, -, hw₁⟩ := hs₁ "w" (by simp)
+  rw [wp_seq]
+  refine (emptyLists_spec (hn₁.trans hn) (hL "n" (by simp [mainNames])) (entries s)).wp (by omega) ?_
+  rintro s₂ k₂ ⟨hE₂, hs₂⟩ - hk₂
+  have hs₂ := hs₂.sameMain hL
+  have ent₁ : ∀ j < M, entries s (0 + j) = (s₂.natArray "v" j, s₂.natArray "u" j,
+      s₂.realArray "w" j) := fun j hj => by
+    rw [hs₂.natArray _ (by simp [mainNames]), hs₂.natArray _ (by simp [mainNames]),
+      hs₂.realArray _ (by simp [mainNames]), hu₁, hv₁, hw₁]
+    simp [entries, hM, hj]
+  rw [wp_seq]
+  refine (addEntries_spec ((hs₂.nat _ (by simp [mainNames])).trans (hm₁.trans hM)) hE₂
+    ⟨hL "u" (by simp [mainNames]), hL "v" (by simp [mainNames]), hL "w" (by simp [mainNames]),
+      hL "m" (by simp [mainNames])⟩ ent₁).wp (by omega) ?_
+  rintro s₃ k₃ ⟨hE₃, hs₃⟩ - hk₃
+  have hs₃ := hs₂.trans (hs₃.sameMain hL)
+  have ent₂ : ∀ j < M, entries s (0 + M + j) = (s₃.natArray "u" j, s₃.natArray "v" j,
+      s₃.realArray "w" j) := fun j hj => by
+    rw [hs₃.natArray _ (by simp [mainNames]), hs₃.natArray _ (by simp [mainNames]),
+      hs₃.realArray _ (by simp [mainNames]), hu₁, hv₁, hw₁]
+    simp [entries, hM]
+  rw [wp_seq]
+  refine (addEntries_spec ((hs₃.nat _ (by simp [mainNames])).trans (hm₁.trans hM)) hE₃
+    ⟨hL "v" (by simp [mainNames]), hL "u" (by simp [mainNames]), hL "w" (by simp [mainNames]),
+      hL "m" (by simp [mainNames])⟩ ent₂).wp (by omega) ?_
+  rintro s₄ k₄ ⟨hE₄, hs₄⟩ - hk₄
+  have hs₄ := hs₃.trans (hs₄.sameMain hL)
+  -- the degrees
+  rw [wp_seq]
+  refine (zeroKeys_spec ((hs₄.nat _ (by simp [mainNames])).trans (hn₁.trans hn))
+    (hq "n" (by simp [mainNames]))).wp (by omega) ?_
+  rintro s₅ k₅ ⟨hr₅, hq₅⟩ - hk₅
+  have hs₅ := hs₄.trans (hq₅.sameMain hq)
+  rw [wp_seq]
+  refine (addKeys_spec (a := "u") ((hs₅.nat _ (by simp [mainNames])).trans (hm₁.trans hM))
+    ⟨hq "u" (by simp [mainNames]), hq "u" (by simp [mainNames]), hq "w" (by simp [mainNames]),
+      hq "m" (by simp [mainNames])⟩).wp (by omega) ?_
+  rintro s₆ k₆ ⟨hr₆, hq₆⟩ - hk₆
+  have hs₆ := hs₅.trans (hq₆.sameMain hq)
+  rw [wp_seq]
+  refine (addKeys_spec (a := "v") ((hs₆.nat _ (by simp [mainNames])).trans (hm₁.trans hM))
+    ⟨hq "v" (by simp [mainNames]), hq "v" (by simp [mainNames]), hq "w" (by simp [mainNames]),
+      hq "m" (by simp [mainNames])⟩).wp (by omega) ?_
+  rintro s₇ k₇ ⟨hr₇, hq₇⟩ - hk₇
+  have hs₇ := hs₆.trans (hq₇.sameMain hq)
+  have hkey : ∀ i : Fin n, s₇.realArray (q ++ "r") i = -degreeIn G w univ i := by
+    intro i
+    rw [hr₇, hr₆, hr₅ i i.isLt, h.degreeIn_univ i, hM, hs₅.natArray _ (by simp [mainNames]),
+      hs₅.realArray _ (by simp [mainNames]), hs₆.natArray _ (by simp [mainNames]),
+      hs₆.realArray _ (by simp [mainNames]), hu₁, hv₁, hw₁]
+    ring
+  -- the queue
+  simp only [wp_seq, wp_setNat]
+  refine ⟨by omega, ?_⟩
+  have hLh : s₇.nat (L ++ "h") = 2 * M := by
+    rw [((hq₅.trans hq₆).trans hq₇).nat _ (hLq "h"), hE₄.size]; ring
+  have hq₈ := sameOutside_setNat (p := q) "M" s₇ (s₇.nat (L ++ "h"))
+  have hs₈ := hs₇.trans (hq₈.sameMain hq)
+  refine wp_mono (start_spec (n := n) (M := 2 * M) (d := degreeIn G w univ)
+    ((hs₈.nat _ (by simp [mainNames])).trans (hn₁.trans hn)) (hq "n" (by simp [mainNames]))
+    (by simpa using hLh) hkey (by omega)) ?_
+  rintro s₉ k₉ - ⟨Φ, hS₉, hq₉, hk₉⟩
+  have hs₉ := hs₈.trans (hq₉.sameMain hq)
+  unfold OpCost at hk₉
+  have hlists := (holdsLists_entries hw h (hM ▸ hE₄)).congr
+    ((((hq₅.trans hq₆).trans hq₇).trans (hq₈.trans hq₉)).sameUnder hLq)
+  have hcount := sum_entryCount h
+  -- the first best set
+  simp only [wp_seq, wp_setNat, wp_setReal]
+  refine ⟨by omega, by omega, by omega, ?_⟩
+  set s₁₂ := ((s₉.setNat "t" _).setNat "b" _).setReal "bd" _ with hs₁₂
+  have he₉ : s₉.real "e" = ∑ e ∈ inducedEdges G univ, w e := by
+    rw [hs₉.real _ (by simp [mainNames]), he₁, ← h.sum_weights, hM]
+  have hz₉ : s₉.real "z" = #(univ : Finset (Fin n)) := by
+    rw [hs₉.real _ (by simp [mainNames]), hz₁, card_univ, Fintype.card_fin]
+  have hq₁₂ : SameUnder q s₉ s₁₂ := ((sameUnder_setNat (hq "t" (by simp [mainNames])) _ _).trans
+    (sameUnder_setNat (hq "b" (by simp [mainNames])) _ _)).trans
+      (sameUnder_setReal (hq "bd" (by simp [mainNames])) _ _)
+  have hL₁₂ : SameUnder L s₉ s₁₂ := ((sameUnder_setNat (hL "t" (by simp [mainNames])) _ _).trans
+    (sameUnder_setNat (hL "b" (by simp [mainNames])) _ _)).trans
+      (sameUnder_setReal (hL "bd" (by simp [mainNames])) _ _)
+  have hside : Side Q n (n + 2 * M) (∑ i : Fin n, entryCount s i) s₉ univ univ (degreeIn G w univ) Φ := by
+    rw [hcount, hM]; exact hS₉
+  have hinv : PeelInv Q L G w (n + 2 * M) (entryCount s)
+      (fun j i => if G.Adj j i then w s(j, i) else 0) s₁₂ univ univ [] Φ := by
+    refine ⟨hside.congr hq₁₂, hlists.congr hL₁₂, .start, by simpa [hs₁₂] using he₉,
+      by simpa [hs₁₂] using hz₉, by simpa [hs₁₂] using Times.start _, ?_, List.mem_cons_self,
+      by simp, fun _ => univ_nonempty, ?_⟩
+    · simp [hs₁₂, he₉, hz₉, density]
+    · simpa [hs₁₂] using (hs₉.nat "n" (by simp [mainNames])).trans (hn₁.trans hn)
+  -- the loop
+  refine wp_loop (fun s' k' => ∃ S S₀ l Φ, PeelInv Q L G w (n + 2 * M) (entryCount s)
+    (fun j i => if G.Adj j i then w s(j, i) else 0) s' S S₀ l Φ ∧ Φ + ∑ i ∈ S,
+      ((Q.opTime + 5) * entryCount s i + (Q.deleteTime n (n + 2 * M) + 11)) + (5 * n + 3) ≤ k')
+    ⟨univ, univ, [], Φ, hinv, ?_⟩ ?_
+  · rw [sum_add_distrib, ← mul_sum, hcount, hM]
+    simp only [sum_const, card_univ, Fintype.card_fin, smul_eq_mul]
+    omega
+  rintro s' k' ⟨S, S₀, l, Φ', hI, hk'⟩
+  refine ⟨by omega, fun hb => ?_, fun hb => ?_⟩
+  · have hS : S.Nonempty := by
+      simpa [Test.Holds, hI.size, card_pos] using hb
+    refine wp_mono (peelStep_spec hw hq hL hLq hI hS (by omega)) ?_
+    rintro s'' k'' - ⟨S', S₀', l', Φ'', -, hI', hk''⟩
+    exact ⟨S', S₀', l', Φ'', hI', by omega⟩
+  · have hS : S = ∅ := by
+      simpa [Test.Holds, hI.size] using hb
+    subst hS
+    refine (extract_spec hI.vertices (hq "n" (by simp [mainNames])) (hq "b" (by simp [mainNames]))
+      (hq "S" (by simp [mainNames])) hI.side.alive hI.times).wp (by omega) ?_
+    rintro s'' k'' hS₀ - -
+    rw [hS₀]
+    exact ⟨hI.nonempty, ∅ :: l, hI.run, List.mem_cons_self, hI.mem, hI.le⟩
 
 end Weighted
 
