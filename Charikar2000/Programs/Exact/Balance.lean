@@ -33,6 +33,14 @@ theorem Input.frame {s s' : Memory} {u v : ℕ → ℕ} {n m : ℕ} {P : Program
   ⟨(hf.nat _ hP.1).trans h.n_eq, (hf.nat _ hP.2.1).trans h.m_eq,
     (hf.natArray _ hP.2.2.1).trans h.u_eq, (hf.natArray _ hP.2.2.2).trans h.v_eq, h.u_lt, h.v_lt⟩
 
+theorem Input.setNat {s : Memory} {u v : ℕ → ℕ} {n m : ℕ} (h : Input s u v n m) {i : String}
+    (hin : "n" ≠ i) (him : "m" ≠ i) (j : ℕ) : Input (s.setNat i j) u v n m :=
+  ⟨by simp [hin, h.n_eq], by simp [him, h.m_eq], h.u_eq, h.v_eq, h.u_lt, h.v_lt⟩
+
+theorem Input.setReal {s : Memory} {u v : ℕ → ℕ} {n m : ℕ} (h : Input s u v n m) (x : String)
+    (r : ℝ) : Input (s.setReal x r) u v n m :=
+  ⟨h.n_eq, h.m_eq, h.u_eq, h.v_eq, h.u_lt, h.v_lt⟩
+
 /-- The arrays `X` and `A` hold the numbers `x k` of copies of the edges at their ends `u k`, and the
 loads of the vertices with the weight `w`. -/
 structure Side (s : Memory) (X A : String) (u x : ℕ → ℕ) (n m w : ℕ) : Prop where
@@ -151,12 +159,19 @@ theorem Weights.frame {s' : Memory} {a b : ℕ} {P : Program} (h : Weights s n K
   ⟨(hf.real _ hP.1).trans h.N_eq, (hf.real _ hP.2.1).trans h.K_eq,
     (hf.real _ hP.2.2.1).trans h.a_eq, (hf.real _ hP.2.2.2).trans h.b_eq⟩
 
+theorem Weights.setNat {a b : ℕ} (h : Weights s n K a b) (i : String) (j : ℕ) :
+    Weights (s.setNat i j) n K a b := ⟨h.N_eq, h.K_eq, h.a_eq, h.b_eq⟩
+
 /-- The memory holds an assignment of the `K` copies of each edge to its ends, `x k` of them to the
 tail and `y k` to the head, and the loads. -/
 structure Assigned (s : Memory) (u v : ℕ → ℕ) (n m K a b : ℕ) (x y : ℕ → ℕ) : Prop where
   left : Side s "X" "A" u x n m a
   right : Side s "Y" "B" v y n m b
   add : ∀ k < m, x k + y k = K
+
+theorem Assigned.setNat {a b : ℕ} (h : Assigned s u v n m K a b x y) (i : String) (j : ℕ) :
+    Assigned (s.setNat i j) u v n m K a b x y :=
+  ⟨⟨h.left.1, h.left.2⟩, ⟨h.right.1, h.right.2⟩, h.add⟩
 
 /-- No copy of the edge `k` is at an end whose load exceeds that of the other end by more than
 `n + 1`. -/
@@ -176,24 +191,16 @@ theorem scan_spec (hi : Input s u v n m) (hw : Weights s n K a b) (ha : a ≤ n)
   rw [show 16 * m + 3 = 1 + ((14 + 2) * m + 2) by ring]
   refine Within.seq (R := fun s' => Input s' u v n m ∧ Weights s' n K a b ∧
     Assigned s' u v n m K a b x y ∧ s'.nat "moved" = 0) ?_ ?_
-  · refine Within.setNat ⟨⟨?_, ?_, hi.u_eq, hi.v_eq, hi.u_lt, hi.v_lt⟩, ⟨hw.1, hw.2, hw.3, hw.4⟩,
-      ⟨⟨h.left.1, h.left.2⟩, ⟨h.right.1, h.right.2⟩, h.add⟩, ?_⟩
-    · simp [hi.n_eq]
-    · simp [hi.m_eq]
-    · simp
+  · exact Within.setNat ⟨hi.setNat (by decide) (by decide) _, hw.setNat _ _, h.setNat _ _,
+      by simp⟩
   rintro s₁ ⟨hi₁, hw₁, h₁, hmoved₁⟩ -
   refine (Within.forLt (c := 14) (fun j s' => Input s' u v n m ∧ Weights s' n K a b ∧
     s'.nat "moved" ≤ 1 ∧ ∃ x' y', Assigned s' u v n m K a b x' y' ∧
       energy u v n m a b x' y' + s'.nat "moved" ≤ energy u v n m a b x y ∧
       (s'.nat "moved" = 0 → ∀ k < j, BalancedAt u v n m a b x' y' k)) (by decide) hi₁.m_eq ?_
       ?_).mono le_rfl ?_
-  · refine ⟨⟨?_, ?_, hi₁.u_eq, hi₁.v_eq, hi₁.u_lt, hi₁.v_lt⟩, ⟨hw₁.1, hw₁.2, hw₁.3, hw₁.4⟩, ?_,
-      x, y, ⟨⟨h₁.left.1, h₁.left.2⟩, ⟨h₁.right.1, h₁.right.2⟩, h₁.add⟩, ?_, ?_⟩
-    · simp [hi₁.n_eq]
-    · simp [hi₁.m_eq]
-    · simp [hmoved₁]
-    · simp [hmoved₁]
-    · simp
+  · exact ⟨hi₁.setNat (by decide) (by decide) _, hw₁.setNat _ _, by simp [hmoved₁], x, y,
+      h₁.setNat _ _, by simp [hmoved₁], by simp⟩
   · rintro j t hj hjt - ⟨hi₂, hw₂, hm₂, x₂, y₂, h₂, he₂, hb₂⟩
     refine (Within.seq (T := 7) (T' := 7) (shift_spec (by decide) hjt hj hi₂.u_eq hi₂.v_eq
       (hi₂.u_lt j hj) (hi₂.v_lt j hj) hw₂.N_eq hw₂.a_eq hw₂.b_eq ha hb h₂.left h₂.right h₂.add
@@ -220,14 +227,8 @@ theorem scan_spec (hi : Input s u v n m) (hw : Weights s n K a b) (ha : a ≤ n)
       · exact hb₂ h0₂ k hk
       · exact ⟨hbal', hbal⟩
     · rintro t₄ ⟨hk₄, hi₄, hw₄, hm₄, x₄, y₄, h₄, he₄, hb₄⟩
-      refine ⟨hk₄, hi₄.m_eq, ⟨?_, ?_, hi₄.u_eq, hi₄.v_eq, hi₄.u_lt, hi₄.v_lt⟩,
-        ⟨hw₄.1, hw₄.2, hw₄.3, hw₄.4⟩, ?_, x₄, y₄,
-        ⟨⟨h₄.left.1, h₄.left.2⟩, ⟨h₄.right.1, h₄.right.2⟩, h₄.add⟩, ?_, ?_⟩
-      · simp [hi₄.n_eq]
-      · simp [hi₄.m_eq]
-      · simpa using hm₄
-      · simpa using he₄
-      · simpa using hb₄
+      exact ⟨hk₄, hi₄.m_eq, hi₄.setNat (by decide) (by decide) _, hw₄.setNat _ _,
+        by simpa using hm₄, x₄, y₄, h₄.setNat _ _, by simpa using he₄, by simpa using hb₄⟩
   · rintro s' ⟨⟨-, -, hm', x', y', h', he', hb'⟩, -, -⟩
     exact ⟨x', y', h', hm', he', hb'⟩
 
@@ -298,10 +299,8 @@ theorem balance_spec (hi : Input s u v n m) (hw : Weights s n K a b) (ha : a ≤
   have hw₁ := hw.frame hf₁ (by decide)
   refine Within.seq (R := fun s' => s'.nat "moved" = 1 ∧ Input s' u v n m ∧ Weights s' n K a b ∧
     Assigned s' u v n m K a b (fun _ => 0) fun _ => K) ?_ ?_
-  · refine Within.setNat ⟨by simp, ⟨?_, ?_, hi₁.u_eq, hi₁.v_eq, hi₁.u_lt, hi₁.v_lt⟩,
-      ⟨hw₁.1, hw₁.2, hw₁.3, hw₁.4⟩, ⟨⟨h₁.left.1, h₁.left.2⟩, ⟨h₁.right.1, h₁.right.2⟩, h₁.add⟩⟩
-    · simp [hi₁.n_eq]
-    · simp [hi₁.m_eq]
+  · exact Within.setNat ⟨by simp, hi₁.setNat (by decide) (by decide) _, hw₁.setNat _ _,
+      h₁.setNat _ _⟩
   rintro s₂ ⟨hm₂, hi₂, hw₂, h₂⟩ -
   apply Within.of_wp
   refine wp_loop (fun t k => Input t u v n m ∧ Weights t n K a b ∧ t.nat "moved" ≤ 1 ∧
