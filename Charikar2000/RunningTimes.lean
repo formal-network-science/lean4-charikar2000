@@ -2,6 +2,7 @@ module
 
 public import Charikar2000.Machine.Basic
 public import Charikar2000.Programs.DirectedPeel
+public import Charikar2000.Programs.Disjoint
 public import Charikar2000.Programs.Exact.Main
 public import Charikar2000.Programs.Peel
 public import Charikar2000.Section6
@@ -175,7 +176,10 @@ theorem disjoint_time : ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : Digraph 
         Disjoint (s'.marked n "S'") (s'.marked n "T'") ∧
           directedDensity (withoutLoops G) (s.marked n "S") (s.marked n "T") ≤
             4 * directedDensity G (s'.marked n "S'") (s'.marked n "T'") := by
-  sorry
+  refine ⟨disjointSets, 31, fun n G s hs => ?_⟩
+  obtain ⟨t, s', hr, ht, h⟩ := disjointSets_spec hs
+  rw [hs.card_edges]
+  exact ⟨t, s', hr, by omega, h⟩
 
 /-! ### The exact computation of `d(G)` -/
 
