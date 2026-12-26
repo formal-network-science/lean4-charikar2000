@@ -1,6 +1,7 @@
 module
 
 public import Charikar2000.Machine.Basic
+public import Charikar2000.Programs.Exact.Main
 public import Charikar2000.Section6
 public import Mathlib.Analysis.Asymptotics.Defs
 
@@ -135,7 +136,7 @@ program finds sets `S, T` that maximize `d(S, T)` in polynomial time. -/
 theorem maxDirectedDensity_time_polynomial : ∃ (P : Program) (C k : ℕ), ∀ (n : ℕ)
     (G : Digraph (Fin n)) (s : Memory), s.HoldsDigraph G → ∃ t s', Runs P s t s' ∧
       t ≤ C * (n + 1) ^ k ∧
-        directedDensity G (s'.marked n "S") (s'.marked n "T") = maxDirectedDensity G := by
-  sorry
+        directedDensity G (s'.marked n "S") (s'.marked n "T") = maxDirectedDensity G :=
+  exact_time
 
 end Charikar2000

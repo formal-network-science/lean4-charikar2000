@@ -23,11 +23,12 @@ open Function Nagamochi1992.Programs Nagamochi1992.External.FredmanTarjan1984
 
 variable {p : String} {k B Φ : ℕ} {s s' : Memory} {X : Set ℕ} {κ κ' : ℕ → ℝ}
 
-/-- The array `p.r` of the new keys is not written by a program that does not write `r`. -/
-theorem realArray_r {P : Nagamochi1992.Program} (hP : "r" ∉ P.realArrayWrites)
-    (h : Nagamochi1992.Frame P (s.view p) (s'.view p)) :
-    s'.realArray (p ++ "r") = s.realArray (p ++ "r") :=
-  h.realArray "r" hP
+/-- A program that does not write the names of the user of the queue keeps them. -/
+theorem kept {P : Nagamochi1992.Program} (hs : SameOutside p s s')
+    (h : Nagamochi1992.Frame P (s.view p) (s'.view p)) (h₁ : "cur" ∉ P.natWrites)
+    (h₂ : "alive" ∉ P.natArrayWrites) (h₃ : "ord" ∉ P.natArrayWrites)
+    (h₄ : "r" ∉ P.realArrayWrites) : Kept p s s' :=
+  ⟨hs, h.nat _ h₁, h.natArray _ h₂, h.natArray _ h₃, h.realArray _ h₄⟩
 
 variable (p) in
 /-- The heap as a priority queue: `insert` and `increase` take constant amortized time, and
@@ -42,22 +43,23 @@ noncomputable def heapQueue : Queue p where
   opTime := 2 * (heapInsert_spec.choose + heapIncrease_spec.choose)
   deleteTime _ B := heapDeleteMax_spec.choose * (Nat.log 2 B + 1)
   congr {N B f s s' X κ κ' Φ} h hs hκ := by
-    refine ⟨h.1.congr (hs.nat _ (by decide)) (hs.nat _ (by decide)) (fun a _ => hs.natArray a)
+    refine ⟨h.1.congr (hs.nat _ (by decide) (by decide)) (hs.nat _ (by decide) (by decide))
+      (fun a ha => hs.natArray a (by rintro rfl; simp at ha) (by rintro rfl; simp at ha))
       (hs.realArray _ (by decide)) hκ, ?_⟩
-    rw [hs.nat _ (by decide)]
+    rw [hs.nat _ (by decide) (by decide)]
     exact h.2
+  mono h hf := ⟨h.1, by have := h.2; omega⟩
   init_spec {N M k s} κ hN hM hk := by
     have h := heapInit_spec.choose_spec (s.view p) κ
     simp only [Memory.view, hN, hM] at h
     refine wp_embed_of_within h hk ?_
     rintro s' k' ⟨h, h0⟩ hk' hf hs
-    exact ⟨⟨h, by simpa [Memory.view] using h0.le⟩, hs,
-      realArray_r (by decide) hf, hk'⟩
+    exact ⟨⟨h, by simpa [Memory.view] using h0.le⟩, kept hs hf (by decide) (by decide) (by decide) (by decide), hk'⟩
   insert_spec {N B f k s X κ Φ} h hy _ hk := by
     refine wp_embed_of_within (heapInsert_spec.choose_spec h.1 hy
       (by have := h.2; simp only [Memory.view]; omega)) (by omega) ?_
     rintro s' k' ⟨h', h0⟩ hk' hf hs
-    refine ⟨_, ⟨h', ?_⟩, hs, realArray_r (by decide) hf, by unfold OpCost; omega⟩
+    refine ⟨_, ⟨h', ?_⟩, kept hs hf (by decide) (by decide) (by decide) (by decide), by unfold OpCost; omega⟩
     have := h.2
     simp only [Memory.view] at h0
     omega
@@ -65,14 +67,14 @@ noncomputable def heapQueue : Queue p where
     refine wp_embed_of_within (heapIncrease_spec.choose_spec h.1 hy hκ
       (by have := h.2; simp only [Memory.view]; omega)) (by omega) ?_
     rintro s' k' ⟨h', h0⟩ hk' hf hs
-    refine ⟨_, ⟨h', ?_⟩, hs, realArray_r (by decide) hf, by unfold OpCost; omega⟩
+    refine ⟨_, ⟨h', ?_⟩, kept hs hf (by decide) (by decide) (by decide) (by decide), by unfold OpCost; omega⟩
     have := h.2
     simp only [Memory.view] at h0
     omega
   deleteMax_spec {N B f k s X κ Φ} h hX hk := by
     refine wp_embed (heapDeleteMax_spec.choose_spec h.1 hX hk) ?_
     rintro s' k' ⟨Φ', h', hx, hmax, h0, hk'⟩ hf hs
-    refine ⟨Φ', ⟨h', ?_⟩, hx, hmax, hs, realArray_r (by decide) hf, hk'⟩
+    refine ⟨Φ', ⟨h', ?_⟩, hx, hmax, kept hs hf (by decide) (by decide) (by decide) (by decide), hk'⟩
     have := h.2
     simp only [Memory.view] at h0
     omega

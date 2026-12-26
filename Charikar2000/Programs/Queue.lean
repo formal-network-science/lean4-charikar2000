@@ -21,13 +21,26 @@ open Function
 
 variable {p : String}
 
-/-- The memories `s` and `s'` agree on the names that start with `p`, but for the register `p.y`,
-which names an item, and the array `p.r`, which gives new keys. -/
+/-! ### The names of a queue and of its user
+
+Under the prefix `p` there are the names of the queue itself and names that belong to its user: the
+registers `p.y`, for the item of an operation, and `p.cur`, and the arrays `p.r`, for the new keys,
+`p.alive` and `p.ord`. -/
+
+/-- The memories `s` and `s'` agree on the names that start with `p`, but for those of the user. -/
 structure SameQueue (p : String) (s s' : Memory) : Prop where
-  nat : ∀ z ≠ "y", s'.nat (p ++ z) = s.nat (p ++ z)
-  natArray : ∀ z, s'.natArray (p ++ z) = s.natArray (p ++ z)
+  nat : ∀ z, z ≠ "y" → z ≠ "cur" → s'.nat (p ++ z) = s.nat (p ++ z)
+  natArray : ∀ z, z ≠ "alive" → z ≠ "ord" → s'.natArray (p ++ z) = s.natArray (p ++ z)
   real : ∀ z, s'.real (p ++ z) = s.real (p ++ z)
-  realArray : ∀ z ≠ "r", s'.realArray (p ++ z) = s.realArray (p ++ z)
+  realArray : ∀ z, z ≠ "r" → s'.realArray (p ++ z) = s.realArray (p ++ z)
+
+/-- What an operation of a queue keeps: the names that do not start with `p`, and those of the user,
+but for the register `p.y`. -/
+structure Kept (p : String) (s s' : Memory) : Prop extends SameOutside p s s' where
+  cur : s'.nat (p ++ "cur") = s.nat (p ++ "cur")
+  alive : s'.natArray (p ++ "alive") = s.natArray (p ++ "alive")
+  ord : s'.natArray (p ++ "ord") = s.natArray (p ++ "ord")
+  r : s'.realArray (p ++ "r") = s.realArray (p ++ "r")
 
 /-- A program whose names start with `p` keeps the others. -/
 theorem Frame.sameOutside {P : Program} {s s' : Memory} (h : Frame P s s')
@@ -40,7 +53,7 @@ theorem Frame.sameOutside {P : Program} {s s' : Memory} (h : Frame P s s')
     fun x hx => h.realArray x fun hm => (h₄ x hm).elim hx⟩
 
 theorem SameQueue.refl (p : String) (s : Memory) : SameQueue p s s :=
-  ⟨fun _ _ => rfl, fun _ => rfl, fun _ => rfl, fun _ _ => rfl⟩
+  ⟨fun _ _ _ => rfl, fun _ _ _ => rfl, fun _ => rfl, fun _ _ => rfl⟩
 
 /-- The post-condition of an operation of a queue: it can cost at most `c` steps, amortized. The
 steps saved are `Φ` before and `Φ'` after the operation. -/
@@ -70,29 +83,27 @@ structure Queue (p : String) where
   deleteTime : ℕ → ℕ → ℕ
   congr {N B f : ℕ} {s s' : Memory} {X : Set ℕ} {κ κ' : ℕ → ℝ} {Φ : ℕ} :
     Is N B f s X κ Φ → SameQueue p s s' → (∀ x ∈ X, κ' x = κ x) → Is N B f s' X κ' Φ
+  mono {N B f f' : ℕ} {s : Memory} {X : Set ℕ} {κ : ℕ → ℝ} {Φ : ℕ} :
+    Is N B f s X κ Φ → f' ≤ f → Is N B f' s X κ Φ
   init_spec {N M k : ℕ} {s : Memory} (κ : ℕ → ℝ) : s.nat (p ++ "N") = N → s.nat (p ++ "M") = M →
     initTime (N + M) ≤ k → wp init (fun s' k' => Is N (N + M) (N + M) s' ∅ κ 0 ∧
-      SameOutside p s s' ∧ s'.realArray (p ++ "r") = s.realArray (p ++ "r") ∧
-        k ≤ k' + initTime (N + M)) s k
+      Kept p s s' ∧ k ≤ k' + initTime (N + M)) s k
   insert_spec {N B f k : ℕ} {s : Memory} {X : Set ℕ} {κ : ℕ → ℝ} {Φ : ℕ} :
     Is N B (f + 1) s X κ Φ → s.nat (p ++ "y") ∉ X → s.nat (p ++ "y") < N → Φ + opTime ≤ k →
       wp insert (fun s' k' => ∃ Φ', Is N B f s' (Insert.insert (s.nat (p ++ "y")) X)
         (update κ (s.nat (p ++ "y")) (s.realArray (p ++ "r") (s.nat (p ++ "y")))) Φ' ∧
-          SameOutside p s s' ∧ s'.realArray (p ++ "r") = s.realArray (p ++ "r") ∧
-            OpCost k k' Φ Φ' opTime) s k
+          Kept p s s' ∧ OpCost k k' Φ Φ' opTime) s k
   increase_spec {N B f k : ℕ} {s : Memory} {X : Set ℕ} {κ : ℕ → ℝ} {Φ : ℕ} :
     Is N B (f + 1) s X κ Φ → s.nat (p ++ "y") ∈ X →
       κ (s.nat (p ++ "y")) ≤ s.realArray (p ++ "r") (s.nat (p ++ "y")) → Φ + opTime ≤ k →
       wp increase (fun s' k' => ∃ Φ', Is N B f s' X
         (update κ (s.nat (p ++ "y")) (s.realArray (p ++ "r") (s.nat (p ++ "y")))) Φ' ∧
-          SameOutside p s s' ∧ s'.realArray (p ++ "r") = s.realArray (p ++ "r") ∧
-            OpCost k k' Φ Φ' opTime) s k
+          Kept p s s' ∧ OpCost k k' Φ Φ' opTime) s k
   deleteMax_spec {N B f k : ℕ} {s : Memory} {X : Set ℕ} {κ : ℕ → ℝ} {Φ : ℕ} :
     Is N B f s X κ Φ → X.Nonempty → Φ + deleteTime N B ≤ k →
       wp deleteMax (fun s' k' => ∃ Φ', Is N B f s' (X \ {s'.nat (p ++ "x")}) κ Φ' ∧
-        s'.nat (p ++ "x") ∈ X ∧ (∀ y ∈ X, κ y ≤ κ (s'.nat (p ++ "x"))) ∧ SameOutside p s s' ∧
-          s'.realArray (p ++ "r") = s.realArray (p ++ "r") ∧
-            OpCost k k' Φ Φ' (deleteTime N B)) s k
+        s'.nat (p ++ "x") ∈ X ∧ (∀ y ∈ X, κ y ≤ κ (s'.nat (p ++ "x"))) ∧ Kept p s s' ∧
+          OpCost k k' Φ Φ' (deleteTime N B)) s k
 
 /-! ### The queue that reads all the keys -/
 
@@ -138,8 +149,8 @@ variable {p} {N k : ℕ} {s : Memory} {X : Set ℕ} {κ κ' : ℕ → ℝ}
 theorem IsScan.congr {s' : Memory} (h : IsScan p N s X κ) (hs : SameQueue p s s')
     (hκ : ∀ x ∈ X, κ' x = κ x) : IsScan p N s' X κ' := by
   refine ⟨?_, h.lt, fun x hx => ?_, fun x hx => ?_⟩
-  · rw [hs.nat _ (by decide), h.size]
-  · rw [hs.natArray, h.mem_iff x hx]
+  · rw [hs.nat _ (by decide) (by decide), h.size]
+  · rw [hs.natArray _ (by decide) (by decide), h.mem_iff x hx]
   · rw [hs.realArray _ (by decide), h.key x hx, hκ x hx]
 
 theorem scanInit_spec (κ : ℕ → ℝ) (hN : s.nat (p ++ "N") = N) :
@@ -245,6 +256,19 @@ theorem scanDeleteMax_spec (h : IsScan p N s X κ) (hX : X.Nonempty) :
       · simp [hxy, h.mem_iff x hx]
     · simpa using h.key x hx.1
 
+/-- The programs of the scan write only names of the queue. -/
+theorem Frame.kept {P : Program} {s s' : Memory} (h : Frame P s s')
+    (h₁ : ∀ x ∈ P.natWrites, ∃ y ≠ "cur", x = p ++ y)
+    (h₂ : ∀ x ∈ P.natArrayWrites, ∃ y, y ≠ "alive" ∧ y ≠ "ord" ∧ x = p ++ y)
+    (h₃ : ∀ x ∈ P.realWrites, ∃ y, x = p ++ y)
+    (h₄ : ∀ x ∈ P.realArrayWrites, ∃ y ≠ "r", x = p ++ y) : Kept p s s' where
+  toSameOutside := h.sameOutside (fun x hx => (h₁ x hx).imp fun _ h => h.2)
+    (fun x hx => (h₂ x hx).imp fun _ h => h.2.2) h₃ fun x hx => (h₄ x hx).imp fun _ h => h.2
+  cur := h.nat _ fun hx => by obtain ⟨y, hy, h⟩ := h₁ _ hx; simp_all
+  alive := h.natArray _ fun hx => by obtain ⟨y, hy, hy', h⟩ := h₂ _ hx; simp_all
+  ord := h.natArray _ fun hx => by obtain ⟨y, hy, hy', h⟩ := h₂ _ hx; simp_all
+  r := h.realArray _ fun hx => by obtain ⟨y, hy, h⟩ := h₄ _ hx; simp_all
+
 variable (p) in
 /-- The priority queue that reads all the keys: the time of `deleteMax` is `O(N)`. -/
 def scanQueue : Queue p where
@@ -257,31 +281,28 @@ def scanQueue : Queue p where
   opTime := 2
   deleteTime N _ := 7 * N + 4
   congr h hs hκ := ⟨h.1.congr hs hκ, h.2⟩
+  mono h _ := h
   init_spec {N M k s} κ hN hM hk := (scanInit_spec κ hN).wp (by omega) fun s' k' h hf hk' =>
-    ⟨⟨h, rfl⟩, hf.sameOutside (by simp [scanInit, Program.forLt, Program.natWrites])
+    ⟨⟨h, rfl⟩, hf.kept (by simp [scanInit, Program.forLt, Program.natWrites])
       (by simp [scanInit, Program.forLt, Program.natArrayWrites])
       (by simp [scanInit, Program.forLt, Program.realWrites])
-      (by simp [scanInit, Program.forLt, Program.realArrayWrites]),
-      hf.realArray _ (by simp [scanInit, Program.forLt, Program.realArrayWrites]), by omega⟩
+      (by simp [scanInit, Program.forLt, Program.realArrayWrites]), by omega⟩
   insert_spec h _ hy hk := (scanInsert_spec h.1 hy).wp (by omega) fun s' k' h' hf hk' =>
-    ⟨0, ⟨h', rfl⟩, hf.sameOutside (by simp [scanInsert, Program.natWrites])
+    ⟨0, ⟨h', rfl⟩, hf.kept (by simp [scanInsert, Program.natWrites])
       (by simp [scanInsert, Program.natArrayWrites]) (by simp [scanInsert, Program.realWrites])
-      (by simp [scanInsert, Program.realArrayWrites]),
-      hf.realArray _ (by simp [scanInsert, Program.realArrayWrites]), by
+      (by simp [scanInsert, Program.realArrayWrites]), by
         have := h.2; unfold OpCost; omega⟩
   increase_spec h _ _ hk := (scanIncrease_spec h.1).wp (by omega) fun s' k' h' hf hk' =>
-    ⟨0, ⟨h', rfl⟩, hf.sameOutside (by simp [scanIncrease, Program.natWrites])
+    ⟨0, ⟨h', rfl⟩, hf.kept (by simp [scanIncrease, Program.natWrites])
       (by simp [scanIncrease, Program.natArrayWrites]) (by simp [scanIncrease, Program.realWrites])
-      (by simp [scanIncrease, Program.realArrayWrites]),
-      hf.realArray _ (by simp [scanIncrease, Program.realArrayWrites]), by
+      (by simp [scanIncrease, Program.realArrayWrites]), by
         have := h.2; unfold OpCost; omega⟩
   deleteMax_spec h hX hk := (scanDeleteMax_spec h.1 hX).wp (by omega) fun s' k' h' hf hk' =>
     ⟨0, ⟨h'.1, rfl⟩, h'.2.1, h'.2.2,
-      hf.sameOutside (by simp [scanDeleteMax, Program.forLt, Program.natWrites])
+      hf.kept (by simp [scanDeleteMax, Program.forLt, Program.natWrites])
       (by simp [scanDeleteMax, Program.forLt, Program.natArrayWrites])
       (by simp [scanDeleteMax, Program.forLt, Program.realWrites])
-      (by simp [scanDeleteMax, Program.forLt, Program.realArrayWrites]),
-      hf.realArray _ (by simp [scanDeleteMax, Program.forLt, Program.realArrayWrites]), by
+      (by simp [scanDeleteMax, Program.forLt, Program.realArrayWrites]), by
         have := h.2; unfold OpCost; omega⟩
 
 end Scan
