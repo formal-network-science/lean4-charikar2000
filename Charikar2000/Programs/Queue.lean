@@ -1,8 +1,6 @@
 module
 
-public import Charikar2000.Machine.Embed
-public import Charikar2000.Machine.Loops
-public import Charikar2000.Machine.Compose
+public import Charikar2000.Machine
 
 /-! # Priority queues
 
@@ -15,9 +13,10 @@ and the heap of `Charikar2000.External.FredmanTarjan1984`, for `O(m + n log n)`.
 
 @[expose] public section
 
-namespace Charikar2000
+namespace Charikar2000.Programs
 
 open Function
+open AlgorithmAnalysis RAM
 
 variable {p : String}
 
@@ -26,6 +25,12 @@ variable {p : String}
 Under the prefix `p` there are the names of the queue itself and names that belong to its user: the
 registers `p.y`, for the item of an operation, and `p.cur`, and the arrays `p.r`, for the new keys,
 `p.alive` and `p.ord`. -/
+
+theorem notMem_named_iff {x : String} : x ∉ named p ↔ ∀ y, x ≠ p ++ y := not_exists
+
+/-- A name that does not start with `p` is not one with the prefix `p`. -/
+theorem ne_append {x : String} (h : ¬ p.toList <+: x.toList) : ∀ y, x ≠ p ++ y :=
+  notMem_named_iff.1 (notMem_named h)
 
 /-- The memories `s` and `s'` agree on the names that start with `p`, but for those of the user. -/
 structure SameQueue (p : String) (s s' : Memory) : Prop where
@@ -36,21 +41,11 @@ structure SameQueue (p : String) (s s' : Memory) : Prop where
 
 /-- What an operation of a queue keeps: the names that do not start with `p`, and those of the user,
 but for the register `p.y`. -/
-structure Kept (p : String) (s s' : Memory) : Prop extends SameOutside p s s' where
+structure Kept (p : String) (s s' : Memory) : Prop extends AgreeOff (named p) s s' where
   cur : s'.nat (p ++ "cur") = s.nat (p ++ "cur")
   alive : s'.natArray (p ++ "alive") = s.natArray (p ++ "alive")
   ord : s'.natArray (p ++ "ord") = s.natArray (p ++ "ord")
   r : s'.realArray (p ++ "r") = s.realArray (p ++ "r")
-
-/-- A program whose names start with `p` keeps the others. -/
-theorem Frame.sameOutside {P : Program} {s s' : Memory} (h : Frame P s s')
-    (h₁ : ∀ x ∈ P.natWrites, ∃ y, x = p ++ y) (h₂ : ∀ x ∈ P.natArrayWrites, ∃ y, x = p ++ y)
-    (h₃ : ∀ x ∈ P.realWrites, ∃ y, x = p ++ y) (h₄ : ∀ x ∈ P.realArrayWrites, ∃ y, x = p ++ y) :
-    SameOutside p s s' :=
-  ⟨fun x hx => h.nat x fun hm => (h₁ x hm).elim hx,
-    fun x hx => h.natArray x fun hm => (h₂ x hm).elim hx,
-    fun x hx => h.real x fun hm => (h₃ x hm).elim hx,
-    fun x hx => h.realArray x fun hm => (h₄ x hm).elim hx⟩
 
 theorem SameQueue.refl (p : String) (s : Memory) : SameQueue p s s :=
   ⟨fun _ _ _ => rfl, fun _ _ _ => rfl, fun _ => rfl, fun _ _ => rfl⟩
@@ -215,7 +210,8 @@ theorem scanDeleteMax_spec (h : IsScan p N s X κ) (hX : X.Nonempty) :
         s'.realArray = s.realArray → IsScan p N s' X κ := fun s' h₁ h₂ h₃ =>
       ⟨h₁.trans h.size, h.lt, h₂ ▸ h.mem_iff, h₃ ▸ h.key⟩
     have hin := h.mem_iff j hj
-    simp only [wp_cond, wp_seq, wp_setNat, wp_skip, Test.Holds, NatExpr.eval, RealExpr.eval, hi]
+    simp only [wp_cond, wp_seq, wp_setNat, wp_skip, RAM.Test.Holds, RAM.NatExpr.eval,
+      RAM.RealExpr.eval, hi]
     refine ⟨by omega, fun hm => ⟨by omega, fun hb => ?_, fun hb => ⟨by omega, fun hlt => ?_,
       fun hlt => ?_⟩⟩, fun hm => ?_⟩
     · refine ⟨by omega, by omega, by simp [hi], by simp [hN], keep _ (by simp) rfl rfl, by simp,
@@ -259,13 +255,13 @@ theorem scanDeleteMax_spec (h : IsScan p N s X κ) (hX : X.Nonempty) :
     · simpa using h.key x hx.1
 
 /-- The programs of the scan write only names of the queue. -/
-theorem Frame.kept {P : Program} {s s' : Memory} (h : Frame P s s')
+theorem _root_.AlgorithmAnalysis.RAM.Frame.kept {P : Program} {s s' : Memory} (h : Frame P s s')
     (h₁ : ∀ x ∈ P.natWrites, ∃ y ≠ "cur", x = p ++ y)
     (h₂ : ∀ x ∈ P.natArrayWrites, ∃ y, y ≠ "alive" ∧ y ≠ "ord" ∧ x = p ++ y)
     (h₃ : ∀ x ∈ P.realWrites, ∃ y, x = p ++ y)
     (h₄ : ∀ x ∈ P.realArrayWrites, ∃ y ≠ "r", x = p ++ y) : Kept p s s' where
-  toSameOutside := h.sameOutside (fun x hx => (h₁ x hx).imp fun _ h => h.2)
-    (fun x hx => (h₂ x hx).imp fun _ h => h.2.2) h₃ fun x hx => (h₄ x hx).imp fun _ h => h.2
+  toAgreeOff := h.agreeOff ⟨fun x hx => (h₁ x hx).imp fun _ h => h.2,
+    fun x hx => (h₂ x hx).imp fun _ h => h.2.2, h₃, fun x hx => (h₄ x hx).imp fun _ h => h.2⟩
   cur := h.nat _ fun hx => by obtain ⟨y, hy, h⟩ := h₁ _ hx; simp_all
   alive := h.natArray _ fun hx => by obtain ⟨y, hy, hy', h⟩ := h₂ _ hx; simp_all
   ord := h.natArray _ fun hx => by obtain ⟨y, hy, hy', h⟩ := h₂ _ hx; simp_all
@@ -309,4 +305,4 @@ def scanQueue : Queue p where
 
 end Scan
 
-end Charikar2000
+end Charikar2000.Programs

@@ -12,11 +12,12 @@ of vertices left, and `bd` is the best density so far, reached at the time `b`. 
 
 @[expose] public section
 
-namespace Charikar2000
-
 open Function Finset
+open AlgorithmAnalysis RAM
 
 variable {q L : String} {n : ℕ} {G : SimpleGraph (Fin n)} {w : Sym2 (Fin n) → ℝ}
+
+namespace Charikar2000.Programs
 
 /-- An iteration of the greedy algorithm. -/
 def peelStep (Q : Queue q) (L : String) : Program :=
@@ -32,7 +33,11 @@ def peel (Q : Queue q) (L : String) : Program :=
   "t" ≔ 𝟎 ;; "b" ≔ 𝟎 ;; "bd" ≔ᵣ "e" /ᵣ "z" ;;
   .loop (.zero <ᵣ "z") (peelStep Q L) ;; extract q "S"
 
-namespace Weighted
+end Charikar2000.Programs
+
+namespace Charikar2000.Weighted.Programs
+
+open Charikar2000.Programs
 
 open scoped Classical in
 /-- The removal of a vertex lowers the degrees of its neighbors. -/
@@ -106,7 +111,7 @@ theorem peelStep_spec {Q : Queue q} {B k Φ : ℕ} {len : Fin n → ℕ} {s : Me
   rw [wp_seq]
   refine wp_mono (remove_spec h₁ hx₁ (by omega)) ?_
   rintro s₂ k₂ - ⟨h₂, hs₂, hnat₂, hreal₂, hord₂, hk₂⟩
-  have hs₂' : SameOutside q s s₂ := hs₁.toSameOutside.trans hs₂
+  have hs₂' : AgreeOff (named q) s s₂ := hs₁.toAgreeOff.trans hs₂
   simp only [wp_seq, wp_setReal, wp_setNat]
   refine ⟨by omega, by omega, by omega, ?_⟩
   set s₅ := (((s₂.setReal "e" _).setReal "z" _).setNat "t" _) with hs₅
@@ -127,40 +132,40 @@ theorem peelStep_spec {Q : Queue q} {B k Φ : ℕ} {len : Fin n → ℕ} {s : Me
       degreeIn G w (S.erase i) := funext fun j => (degreeIn_erase G w hi j).symm
   rw [hd] at h₆
   have main : ∀ x ∈ mainNames, ∀ z, x ≠ q ++ z := hq
+  have hm₂ := hs₂'.sameMain hq
+  have hm₆ := hs₆.sameMain hq
   have he₆ : s₆.real "e" = ∑ e ∈ inducedEdges G (S.erase i), w e := by
-    rw [hs₆.real _ (hq "e" (by simp [mainNames])), sum_inducedEdges_erase G w hi, ← h.weight,
-      ← hs₂'.real _ (hq "e" (by simp [mainNames]))]
+    rw [hm₆.real "e" (by simp [mainNames]), sum_inducedEdges_erase G w hi, ← h.weight,
+      ← hm₂.real "e" (by simp [mainNames])]
     simp [hs₅, hnat₂, hx₁, hr, sub_eq_add_neg]
   have hz₆ : s₆.real "z" = #(S.erase i) := by
-    rw [hs₆.real _ (hq "z" (by simp [mainNames])), card_erase_of_mem hi,
+    rw [hm₆.real "z" (by simp [mainNames]), card_erase_of_mem hi,
       Nat.cast_sub (card_pos.2 ⟨i, hi⟩), Nat.cast_one, ← h.size,
-      ← hs₂'.real _ (hq "z" (by simp [mainNames]))]
+      ← hm₂.real "z" (by simp [mainNames])]
     simp [hs₅]
   have ht₆ : s₆.nat "t" = s.nat "t" + 1 := by
-    rw [hs₆.nat _ (hq "t" (by simp [mainNames])), ← hs₂'.nat _ (hq "t" (by simp [mainNames]))]
+    rw [hm₆.nat "t" (by simp [mainNames]), ← hm₂.nat "t" (by simp [mainNames])]
     simp [hs₅]
   have hb₆ : s₆.nat "b" = s.nat "b" := by
-    rw [hs₆.nat _ (hq "b" (by simp [mainNames])), ← hs₂'.nat _ (hq "b" (by simp [mainNames]))]
+    rw [hm₆.nat "b" (by simp [mainNames]), ← hm₂.nat "b" (by simp [mainNames])]
     simp [hs₅]
   have hbd₆ : s₆.real "bd" = density G w S₀ := by
-    rw [hs₆.real _ (hq "bd" (by simp [mainNames])), ← h.best,
-      ← hs₂'.real _ (hq "bd" (by simp [mainNames]))]
+    rw [hm₆.real "bd" (by simp [mainNames]), ← h.best, ← hm₂.real "bd" (by simp [mainNames])]
     simp [hs₅]
   have hn₆ : s₆.nat "n" = n := by
-    rw [hs₆.nat _ (hq "n" (by simp [mainNames])), ← h.vertices,
-      ← hs₂'.nat _ (hq "n" (by simp [mainNames]))]
+    rw [hm₆.nat "n" (by simp [mainNames]), ← h.vertices, ← hm₂.nat "n" (by simp [mainNames])]
     simp [hs₅]
   have hL₆ := ((h.lists.congr (hs₂'.sameUnder hLq)).congr hL₅).congr (hs₆.sameUnder hLq)
   have hT₆ : Times (S.erase i) S₀ (s₆.natArray (q ++ "ord")) (s.nat "b") (s.nat "t" + 1) := by
     have := h.times.remove hi
-    rwa [hord₆, hq₅.natArray, hord₂, hs₁.ord, hs₁.nat _ (hq "t" (by simp [mainNames]))]
+    rwa [hord₆, hq₅.natArray, hord₂, hs₁.ord, (hs₁.sameMain hq).nat "t" (by simp [mainNames])]
   have hrun : GreedyRun G w (S.erase i :: S :: l) := by
     convert GreedyRun.iteration h.run hi hmin
   have hcard : #(S.erase i) < #S := card_erase_lt_of_mem hi
   have hdens : s₆.real "e" / s₆.real "z" = density G w (S.erase i) := by rw [he₆, hz₆, density]
   rw [wp_cond]
-  simp only [wp_seq, wp_setReal, wp_setNat, wp_skip, Test.Holds, RealExpr.eval, NatExpr.eval, hdens,
-    hbd₆]
+  simp only [wp_seq, wp_setReal, wp_setNat, wp_skip, RAM.Test.Holds, RAM.RealExpr.eval,
+    RAM.NatExpr.eval, hdens, hbd₆]
   refine ⟨by omega, fun hlt => ⟨by omega, by omega, S.erase i, S.erase i, S :: l, Φ₆, hcard, ?_,
     by omega⟩, fun hle => ⟨by omega, S.erase i, S₀, S :: l, Φ₆, hcard, ?_, by omega⟩⟩
   · have hq₈ := (sameUnder_setReal (hq "bd" (by simp [mainNames])) s₆
@@ -311,8 +316,8 @@ theorem peel_spec {Q : Queue q} {s : Memory} (hw : IsWeight G w) (hq : Fresh q) 
   simp only [wp_seq, wp_setNat]
   refine ⟨by omega, ?_⟩
   have hLh : s₇.nat (L ++ "h") = 2 * M := by
-    rw [((hq₅.trans hq₆).trans hq₇).nat _ (hLq "h"), hE₄.size]; ring
-  have hq₈ := sameOutside_setNat (p := q) "M" s₇ (s₇.nat (L ++ "h"))
+    rw [(((hq₅.trans hq₆).trans hq₇).sameUnder hLq).nat "h", hE₄.size]; ring
+  have hq₈ := agreeOff_setNat (p := q) "M" s₇ (s₇.nat (L ++ "h"))
   have hs₈ := hs₇.trans (hq₈.sameMain hq)
   refine wp_mono (start_spec (n := n) (M := 2 * M) (d := degreeIn G w univ)
     ((hs₈.nat _ (by simp [mainNames])).trans (hn₁.trans hn)) (hq "n" (by simp [mainNames]))
@@ -358,12 +363,12 @@ theorem peel_spec {Q : Queue q} {s : Memory} (hw : IsWeight G w) (hq : Fresh q) 
   rintro s' k' ⟨S, S₀, l, Φ', hI, hk'⟩
   refine ⟨by omega, fun hb => ?_, fun hb => ?_⟩
   · have hS : S.Nonempty := by
-      simpa [Test.Holds, hI.size, card_pos] using hb
+      simpa [RAM.Test.Holds, hI.size, card_pos] using hb
     refine wp_mono (peelStep_spec hw hq hL hLq hI hS (by omega)) ?_
     rintro s'' k'' - ⟨S', S₀', l', Φ'', -, hI', hk''⟩
     exact ⟨S', S₀', l', Φ'', hI', by omega⟩
   · have hS : S = ∅ := by
-      simpa [Test.Holds, hI.size] using hb
+      simpa [RAM.Test.Holds, hI.size] using hb
     subst hS
     refine (extract_spec hI.vertices (hq "n" (by simp [mainNames])) (hq "b" (by simp [mainNames]))
       (hq "S" (by simp [mainNames])) hI.side.alive hI.times).wp (by omega) ?_
@@ -404,6 +409,4 @@ theorem peelTime_heap (q : String) : ∃ C : ℕ, ∀ n m : ℕ, m ≤ n ^ 2 →
   nlinarith [Nat.zero_le (c₁ * m), Nat.zero_le (P * m), Nat.zero_le (c₂ * m), Nat.zero_le (n * l),
     Nat.zero_le (c₁ * (n * l)), Nat.zero_le (P * (n * l)), Nat.zero_le (c₂ * (n * l))]
 
-end Weighted
-
-end Charikar2000
+end Charikar2000.Weighted.Programs

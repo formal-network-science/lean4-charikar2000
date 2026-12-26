@@ -39,7 +39,7 @@ Status of the formalization:
 
 | Result | Where the paper uses it | Source | Theorem | Argument |
 | --- | --- | --- | --- | --- |
-| A heap in which inserting an item and improving a key take constant amortized time, and deleting a best item logarithmic amortized time | the running times `O(m + n log n)`, pp. 89 and 94 | "Fibonacci heaps", without a reference: M. L. Fredman and R. E. Tarjan, J. ACM 34 (1987), 596–615, <https://doi.org/10.1145/28869.28874> | [`External.FredmanTarjan1984.heapQueue`](../../Charikar2000/External/FredmanTarjan1984/Heap.lean), from the theorems of lean4-nagamochi1992 | another data structure: the hollow heap of T. D. Hansen, H. Kaplan, R. E. Tarjan and U. Zwick, ACM Trans. Algorithms 13 (2017), 42, <https://doi.org/10.1145/3093240> |
+| A heap in which inserting an item and improving a key take constant amortized time, and deleting a best item logarithmic amortized time | the running times `O(m + n log n)`, pp. 89 and 94 | "Fibonacci heaps", without a reference: M. L. Fredman and R. E. Tarjan, J. ACM 34 (1987), 596–615, <https://doi.org/10.1145/28869.28874> | [`External.FredmanTarjan1984.heapQueue`](../../Charikar2000/External/FredmanTarjan1984/Heap.lean), from the theorems of Algorithm Analysis | another data structure: the hollow heap of T. D. Hansen, H. Kaplan, R. E. Tarjan and U. Zwick, ACM Trans. Algorithms 13 (2017), 42, <https://doi.org/10.1145/3093240> |
 
 The paper uses only the statement. The article of Fredman and Tarjan was not consulted: the use is standard.
 
@@ -74,7 +74,7 @@ theorems are for rational data, and the bounds `√c` and `1/√c` of `LP(c)` ar
 rational number. This is easily repaired: in the variables `x' = √c x`, `s' = s/√c`, `t' = √c t` the data are `0`, `1`
 and `c`, and the value is multiplied by `√c`. To compare the values of two programs one compares their squares. The
 claim holds. [`directedLPFeasible_iff_rational`](../../Charikar2000/Section4/LinearProgram.lean#L399) proves the change of variables, and
-[`maxDirectedDensity_time_polynomial`](../../Charikar2000/RunningTimes.lean#L198) that a program finds sets of maximum density in polynomial time, by another
+[`maxDirectedDensity_time_polynomial`](../../Charikar2000/RunningTimes.lean#L199) that a program finds sets of maximum density in polynomial time, by another
 algorithm (Section 7).
 
 ### E2. "Suppose there were no such `r`" (pp. 87, 91)
@@ -172,13 +172,13 @@ None: the paper's statements have no hypothesis that the proofs do not use.
   are derived from them.
 - **"Any `α`-approximation algorithm for `d(G)`"** (p. 94): from a pair `S, T` with `d(G) ≤ α d(S, T)`, for a graph without
   loops, disjoint subsets with `d'(G) ≤ 4 α d(S', T')`, found in time `O(n + m)` ([`disjoint_approximation`](../../Charikar2000/Section6.lean#L199),
-  [`disjoint_time`](../../Charikar2000/RunningTimes.lean#L176)).
+  [`disjoint_time`](../../Charikar2000/RunningTimes.lean#L178)).
 
 ## 7. Departures from the paper's proofs
 
 | Result | The paper's argument | The formalization's | Why |
 | --- | --- | --- | --- |
-| `d(G)` in polynomial time, [`maxDirectedDensity_time_polynomial`](../../Charikar2000/RunningTimes.lean#L198) | Theorem 3, and a polynomial algorithm for linear programs that is neither named nor cited (E1) | For each pair of sizes `a`, `b`, each edge is split into `32(n + 1)^7` copies, which are assigned to its ends. The load of a vertex is the number of its copies, times `a` for a tail and `b` for a head. A copy moves to the other end of its edge while the load there is less by more than `n + 1`; each move lowers an energy, so that there are polynomially many. The loads bound `d(S, T)` for `\|S\| = a`, `\|T\| = b` by the counting of Lemma 7. For a load `r` just below which there is no other load, the tails and heads of load at least `r` attain the bound up to an error less than the gap between two different densities | the paper gives no argument for the running time. Theorem 3 itself is proved as in the paper |
+| `d(G)` in polynomial time, [`maxDirectedDensity_time_polynomial`](../../Charikar2000/RunningTimes.lean#L199) | Theorem 3, and a polynomial algorithm for linear programs that is neither named nor cited (E1) | For each pair of sizes `a`, `b`, each edge is split into `32(n + 1)^7` copies, which are assigned to its ends. The load of a vertex is the number of its copies, times `a` for a tail and `b` for a head. A copy moves to the other end of its edge while the load there is less by more than `n + 1`; each move lowers an energy, so that there are polynomially many. The loads bound `d(S, T)` for `\|S\| = a`, `\|T\| = b` by the counting of Lemma 7. For a load `r` just below which there is no other load, the tails and heads of load at least `r` attain the bound up to an error less than the gap between two different densities | the paper gives no argument for the running time. Theorem 3 itself is proved as in the paper |
 | Lemmas 2 and 6 | a contradiction from "no such `r`" | the densest of the sets `S(r)`, or of the pairs `S(r), T(r)`, with the same integrals | the inequality of the paper is not strict where these sets are empty (E2) |
 
 The paper gives no argument for the following claims, or only a sketch, and their proofs are the formalization's:
@@ -213,7 +213,7 @@ directly. The names in `Weighted` are the forms for graphs with nonnegative weig
 | `2f(S)` is the average degree | [`two_mul_density`](../../Charikar2000/Section1.lean#L30) |  |
 | `2f(G)` is the maximum average degree | [`two_mul_maxDensity`](../../Charikar2000/Section1.lean#L36) | `2f(S)` is the average degree |
 | `d(S, T)` for `\|S\| = \|T\|` | [`directedDensity_of_card_eq`](../../Charikar2000/Section1.lean#L72) |  |
-| `d(G)` in polynomial time | [`maxDirectedDensity_time_polynomial`](../../Charikar2000/RunningTimes.lean#L198) |  |
+| `d(G)` in polynomial time | [`maxDirectedDensity_time_polynomial`](../../Charikar2000/RunningTimes.lean#L199) |  |
 | Lemma 1 | [`lemma1`](../../Charikar2000/Section2/LinearProgram.lean#L192), [`Weighted.lemma1`](../../Charikar2000/Section2/LinearProgram.lean#L80) |  |
 | Lemma 2 | [`lemma2`](../../Charikar2000/Section2/LinearProgram.lean#L199), [`Weighted.lemma2`](../../Charikar2000/Section2/LinearProgram.lean#L135) |  |
 | the sets `S(r)`, p. 87 | [`levelSet_eq_empty_or`](../../Charikar2000/Section2/LinearProgram.lean#L51) |  |
@@ -227,8 +227,8 @@ directly. The names in `Weighted` are the forms for graphs with nonnegative weig
 | Lemma 4 | [`lemma4`](../../Charikar2000/Section3/Greedy.lean#L284), [`Weighted.lemma4`](../../Charikar2000/Section3/Greedy.lean#L232) | invariant, p. 88 |
 | Theorem 2 | [`theorem2`](../../Charikar2000/Section3/Greedy.lean#L299), [`Weighted.theorem2`](../../Charikar2000/Section3/Greedy.lean#L251) | Lemma 3; all edges assigned, p. 88; Lemma 4 |
 | `O(n²)`, p. 89 | [`greedy_time_quadratic`](../../Charikar2000/RunningTimes.lean#L61) | `f(G)` with weights, `O(n²)` |
-| `O(m + n log n)`, p. 89 | [`greedy_time_heap`](../../Charikar2000/RunningTimes.lean#L74) | `f(G)` with weights, `O(m + n log n)` |
-| better for sparse graphs, p. 89 | [`heap_bound_isLittleO`](../../Charikar2000/RunningTimes.lean#L87) |  |
+| `O(m + n log n)`, p. 89 | [`greedy_time_heap`](../../Charikar2000/RunningTimes.lean#L75) | `f(G)` with weights, `O(m + n log n)` |
+| better for sparse graphs, p. 89 | [`heap_bound_isLittleO`](../../Charikar2000/RunningTimes.lean#L89) |  |
 | the dual (7)-(10) | [`dual_feasible_iff`](../../Charikar2000/Section3/Dual.lean#L92) |  |
 | assignments as dual solutions, p. 89 | [`assignmentDual_feasible`](../../Charikar2000/Section3/Dual.lean#L145) |  |
 | `O(n²)` ratios, p. 90 | [`ncard_ratios_le`](../../Charikar2000/Section4/Ratios.lean#L43) |  |
@@ -257,16 +257,16 @@ directly. The names in `Weighted` are the forms for graphs with nonnegative weig
 | `Ω(n²)` ratios, p. 94 | [`le_ncard_ratios`](../../Charikar2000/Section4/Ratios.lean#L109) | `O(n²)` ratios, p. 90 |
 | Remark 2, Lemma 7 modified | [`Weighted.lemma7_approx`](../../Charikar2000/Section5/Greedy.lean#L224) | Lemma 7 |
 | Remark 2 | [`remark2`](../../Charikar2000/Section5/Greedy.lean#L652), [`Weighted.remark2`](../../Charikar2000/Section5/Greedy.lean#L485) | Lemma 8; Remark 2, Lemma 7 modified; all edges assigned, p. 93 |
-| `O(n²)`, p. 94 | [`directedGreedy_time_quadratic`](../../Charikar2000/RunningTimes.lean#L146) | `d(G)` with weights, `O(n²)` |
-| `O(m + n log n)`, p. 94 | [`directedGreedy_time_heap`](../../Charikar2000/RunningTimes.lean#L160) | `d(G)` with weights, `O(m + n log n)` |
+| `O(n²)`, p. 94 | [`directedGreedy_time_quadratic`](../../Charikar2000/RunningTimes.lean#L148) | `d(G)` with weights, `O(n²)` |
+| `O(m + n log n)`, p. 94 | [`directedGreedy_time_heap`](../../Charikar2000/RunningTimes.lean#L162) | `d(G)` with weights, `O(m + n log n)` |
 | `O(log n / ε)` values, p. 94 | [`greedy_two_add`](../../Charikar2000/Section5/Greedy.lean#L662) | Remark 1, the values of `c`; Remark 2 |
 | weights, p. 94 | [`weights`](../../Charikar2000/Section6.lean#L23) | Theorem 1; Theorem 1, second part; Theorem 2; Theorem 3; Theorem 3, second part; Theorem 4 |
 | `f(G)` with weights, `O(n²)` | [`Weighted.greedy_time_quadratic`](../../Charikar2000/RunningTimes.lean#L35) |  |
 | `f(G)` with weights, `O(m + n log n)` | [`Weighted.greedy_time_heap`](../../Charikar2000/RunningTimes.lean#L46) | heap |
-| `d(G)` with weights, `O(n²)` | [`Weighted.directedGreedy_time_quadratic`](../../Charikar2000/RunningTimes.lean#L110) |  |
-| `d(G)` with weights, `O(m + n log n)` | [`Weighted.directedGreedy_time_heap`](../../Charikar2000/RunningTimes.lean#L127) | heap |
+| `d(G)` with weights, `O(n²)` | [`Weighted.directedGreedy_time_quadratic`](../../Charikar2000/RunningTimes.lean#L112) |  |
+| `d(G)` with weights, `O(m + n log n)` | [`Weighted.directedGreedy_time_heap`](../../Charikar2000/RunningTimes.lean#L129) | heap |
 | `d'(G)`, p. 94 | [`disjoint_approximation`](../../Charikar2000/Section6.lean#L199) |  |
-| `d'(G)`, the time | [`disjoint_time`](../../Charikar2000/RunningTimes.lean#L176) |  |
+| `d'(G)`, the time | [`disjoint_time`](../../Charikar2000/RunningTimes.lean#L178) |  |
 
 [`scripts/route_check.py`](../../scripts/route_check.py) compares the results that each proof uses with those that the
 paper's proof cites. They agree but for the differences recorded in
@@ -403,8 +403,8 @@ Isabelle, Rocq, Dafny or Why3. The nearest:
 - L. Hupel, "Properties of random graphs: subgraph containment", Archive of Formal Proofs,
   <https://www.isa-afp.org/entries/Random_Graph_Subgraph_Threshold.html> (Isabelle/HOL), defines `f(G)`, as the maximum
   density of a subgraph, and proves that it is attained.
-- [lean4-nagamochi1992](https://github.com/formal-network-science/lean4-nagamochi1992) (Lean 4) has the machine that the
-  one here extends and the heap of Section 2.
+- [Algorithm Analysis](https://github.com/vltanh/lean4-algorithm-analysis) (Lean 4) has the machine on which the
+  programs here are analyzed, with a logic for their running times, and the heap of Section 2.
 - [CSLib Frontier](https://github.com/cslib-community/cslib-frontier) (Lean 4) has weak and strong duality of linear
   programs, Fibonacci heaps as programs of a word RAM, and Khachiyan's theorem that the feasibility of a system of linear
   inequalities with rational data is decided in polynomial time
@@ -435,9 +435,8 @@ Isabelle, Rocq, Dafny or Why3. The nearest:
 
 ### The formalization
 
-- [`Machine/`](../../Charikar2000/Machine) is the machine of lean4-nagamochi1992 with the four operations on real numbers
-  instead of the addition alone. [`wp_embed`](../../Charikar2000/Machine/Embed.lean#L146) runs a program of that machine here. Another formalization of an algorithm
-  with fractions can use it.
+- The machine of the statements has the operations and the steps of the real RAM of Algorithm Analysis, so that a program
+  analyzed there has its running time here ([`exists_runs`](../../Charikar2000/Machine.lean#L136)). The programs here could go to that library.
 - [`Programs/Queue.lean`](../../Charikar2000/Programs/Queue.lean) is an interface of a priority queue with amortized
   costs, with two instances: a scan of all the keys, and the heap. The algorithms of Dijkstra and Prim need the same
   operations.

@@ -13,19 +13,20 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "NetworkScience"
 git = "https://github.com/formal-network-science/lean4-netsci"
-rev = "ac8322235ac11cc6cc045a5c32536273ccbc33b8"
+rev = "78578cc6543a9511477437727cc330846bf55712"
 
 # The hub of this paper: Dense subgraphs.
 [[require]]
 name = "NetSciDenseSubgraphs"
 git = "https://github.com/formal-network-science/lean4-netsci-dense-subgraphs"
-rev = "a53b83454fb5b69cb4bb0162762f4395d949bd1e"
+rev = "f72efa12e46649d8efe554a9243beb935b3cd637"
 
-# Nagamochi, Ibaraki 1992, which this paper builds on.
+# The real RAM: the programs, their semantics, a logic for running times, and hollow heaps
+# (`AlgorithmAnalysis.RAM`), used in proofs only.
 [[require]]
-name = "Nagamochi1992"
-git = "https://github.com/formal-network-science/lean4-nagamochi1992"
-rev = "8b0d817a1ef2a510cde1fa489c44a80cf36e13da"
+name = "AlgorithmAnalysis"
+git = "https://github.com/vltanh/lean4-algorithm-analysis"
+rev = "925f0b5e6b6efd45b8990151c6ca8a46d898bcb5"
 
 [[require]]
 name = "mathlib"

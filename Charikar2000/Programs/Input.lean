@@ -1,5 +1,6 @@
 module
 
+public import Charikar2000.Machine
 public import Charikar2000.Weighted.Basic
 public import Mathlib.Data.Set.Card
 public import Mathlib.Tactic.Linarith
@@ -15,7 +16,7 @@ namespace Charikar2000
 
 open Finset
 
-variable {n : ℕ} {s : Memory}
+variable {n : ℕ}
 
 /-- A sum over the indices, split by the vertex `a k`. -/
 theorem sum_fiber {a b : ℕ → ℕ} {f : ℕ → ℝ} {M : ℕ} (ha : ∀ k < M, a k < n) (y : ℕ) :
@@ -28,13 +29,21 @@ theorem sum_fiber {a b : ℕ → ℕ} {f : ℕ → ℝ} {M : ℕ} (ha : ∀ k < 
   · exact fun x _ hx => ite_eq_right fun h => hx (Fin.ext h.1.symm)
   · simp
 
+end Charikar2000
+
+namespace AlgorithmAnalysis.RAM.Memory
+
+open Charikar2000 Finset
+
+variable {n : ℕ} {s : Memory}
+
 /-! ### Undirected graphs -/
 
 section Undirected
 
 variable {G : SimpleGraph (Fin n)} {w : Sym2 (Fin n) → ℝ}
 
-theorem Memory.HoldsGraph.exists_adj (h : s.HoldsGraph G) {k : ℕ} (hk : k < s.nat "m") :
+theorem HoldsGraph.exists_adj (h : s.HoldsGraph G) {k : ℕ} (hk : k < s.nat "m") :
     ∃ i j, G.Adj i j ∧ s.natArray "u" k = i ∧ s.natArray "v" k = j := by
   obtain ⟨e, he, hek⟩ := h.edges.mapsTo hk
   induction e with | _ i j =>
@@ -43,7 +52,7 @@ theorem Memory.HoldsGraph.exists_adj (h : s.HoldsGraph G) {k : ℕ} (hk : k < s.
   exacts [⟨i, j, he, h₁.symm, h₂.symm⟩, ⟨j, i, SimpleGraph.Adj.symm he, h₂.symm, h₁.symm⟩]
 
 /-- The number of edges. -/
-theorem Memory.HoldsGraph.card_edges (h : s.HoldsGraph G) :
+theorem HoldsGraph.card_edges (h : s.HoldsGraph G) :
     #(inducedEdges G univ) = s.nat "m" := by
   have h1 : (inducedEdges G univ : Set (Sym2 (Fin n))) = G.edgeSet := by
     ext e; simp [mem_inducedEdges]
@@ -53,7 +62,7 @@ theorem Memory.HoldsGraph.card_edges (h : s.HoldsGraph G) :
   have : {k | k < s.nat "m"} = (range (s.nat "m") : Set ℕ) := by ext; simp
   rw [this, Set.ncard_coe_finset, card_range]
 
-theorem Memory.HoldsWeightedGraph.weight_nonneg (h : s.HoldsWeightedGraph G w)
+theorem HoldsWeightedGraph.weight_nonneg (h : s.HoldsWeightedGraph G w)
     (hw : Weighted.IsWeight G w) {k : ℕ} (hk : k < s.nat "m") : 0 ≤ s.realArray "w" k := by
   obtain ⟨i, j, hij, hu, hv⟩ := h.exists_adj hk
   rw [h.weight i j hij k hk (by rw [hu, hv])]
@@ -61,7 +70,7 @@ theorem Memory.HoldsWeightedGraph.weight_nonneg (h : s.HoldsWeightedGraph G w)
 
 open scoped Classical in
 /-- The weight between two vertices, as a sum over the indices of the edges. -/
-theorem Memory.HoldsWeightedGraph.sum_weight (h : s.HoldsWeightedGraph G w) (i j : Fin n) :
+theorem HoldsWeightedGraph.sum_weight (h : s.HoldsWeightedGraph G w) (i j : Fin n) :
     (∑ k ∈ range (s.nat "m") with s.natArray "v" k = j ∧ s.natArray "u" k = i,
         s.realArray "w" k) +
       ∑ k ∈ range (s.nat "m") with s.natArray "u" k = j ∧ s.natArray "v" k = i,
@@ -100,13 +109,13 @@ theorem Memory.HoldsWeightedGraph.sum_weight (h : s.HoldsWeightedGraph G w) (i j
     have hij : i = j := Fin.val_injective (hk.2.2.symm.trans hk'.2.1)
     exact G.irrefl (hij ▸ key k hk.1 (by rw [hk.2.1, hk.2.2]))
 
-theorem Memory.HoldsGraph.lt (h : s.HoldsGraph G) {k : ℕ} (hk : k < s.nat "m") :
+theorem HoldsGraph.lt (h : s.HoldsGraph G) {k : ℕ} (hk : k < s.nat "m") :
     s.natArray "u" k < n ∧ s.natArray "v" k < n := by
   obtain ⟨i, j, -, hu, hv⟩ := h.exists_adj hk
   exact ⟨hu ▸ i.isLt, hv ▸ j.isLt⟩
 
 /-- The degrees in the whole graph. -/
-theorem Memory.HoldsWeightedGraph.degreeIn_univ (h : s.HoldsWeightedGraph G w) (i : Fin n) :
+theorem HoldsWeightedGraph.degreeIn_univ (h : s.HoldsWeightedGraph G w) (i : Fin n) :
     Weighted.degreeIn G w univ i =
       ∑ k ∈ range (s.nat "m") with s.natArray "u" k = i, s.realArray "w" k +
         ∑ k ∈ range (s.nat "m") with s.natArray "v" k = i, s.realArray "w" k := by
@@ -117,7 +126,7 @@ theorem Memory.HoldsWeightedGraph.degreeIn_univ (h : s.HoldsWeightedGraph G w) (
   rw [h.sum_weight i j]
 
 /-- The sum of the weights of the edges. -/
-theorem Memory.HoldsWeightedGraph.sum_weights (h : s.HoldsWeightedGraph G w) :
+theorem HoldsWeightedGraph.sum_weights (h : s.HoldsWeightedGraph G w) :
     ∑ k ∈ range (s.nat "m"), s.realArray "w" k = ∑ e ∈ inducedEdges G univ, w e := by
   have h1 := Weighted.sum_degreeIn G w univ
   have h2 : ∀ a : ℕ → ℕ, (∀ k < s.nat "m", a k < n) →
@@ -136,13 +145,13 @@ section Directed
 
 variable {G : Digraph (Fin n)} {w : Fin n → Fin n → ℝ}
 
-theorem Memory.HoldsDigraph.exists_adj (h : s.HoldsDigraph G) {k : ℕ} (hk : k < s.nat "m") :
+theorem HoldsDigraph.exists_adj (h : s.HoldsDigraph G) {k : ℕ} (hk : k < s.nat "m") :
     ∃ i j, G.Adj i j ∧ s.natArray "u" k = i ∧ s.natArray "v" k = j := by
   obtain ⟨i, j, hij, h⟩ := h.edges.mapsTo hk
   exact ⟨i, j, hij, congrArg Prod.fst h, congrArg Prod.snd h⟩
 
 /-- The number of edges. -/
-theorem Memory.HoldsDigraph.card_edges (h : s.HoldsDigraph G) :
+theorem HoldsDigraph.card_edges (h : s.HoldsDigraph G) :
     #(edgesBetween G univ univ) = s.nat "m" := by
   have h1 : {p : ℕ × ℕ | ∃ i j : Fin n, G.Adj i j ∧ p = (i.val, j.val)} =
       (fun e : Fin n × Fin n => (e.1.val, e.2.val)) '' (edgesBetween G univ univ) := by
@@ -157,7 +166,7 @@ theorem Memory.HoldsDigraph.card_edges (h : s.HoldsDigraph G) :
   have : {k | k < s.nat "m"} = (range (s.nat "m") : Set ℕ) := by ext; simp
   rw [this, Set.ncard_coe_finset, card_range]
 
-theorem Memory.HoldsWeightedDigraph.weight_nonneg (h : s.HoldsWeightedDigraph G w)
+theorem HoldsWeightedDigraph.weight_nonneg (h : s.HoldsWeightedDigraph G w)
     (hw : Weighted.IsDirectedWeight G w) {k : ℕ} (hk : k < s.nat "m") : 0 ≤ s.realArray "w" k := by
   obtain ⟨i, j, hij, hu, hv⟩ := h.exists_adj hk
   rw [h.weight i j hij k hk hu hv]
@@ -165,7 +174,7 @@ theorem Memory.HoldsWeightedDigraph.weight_nonneg (h : s.HoldsWeightedDigraph G 
 
 open scoped Classical in
 /-- The weight from one vertex to another, as a sum over the indices of the edges. -/
-theorem Memory.HoldsWeightedDigraph.sum_weight (h : s.HoldsWeightedDigraph G w) (i j : Fin n) :
+theorem HoldsWeightedDigraph.sum_weight (h : s.HoldsWeightedDigraph G w) (i j : Fin n) :
     ∑ k ∈ range (s.nat "m") with s.natArray "u" k = i ∧ s.natArray "v" k = j,
       s.realArray "w" k = if G.Adj i j then w i j else 0 := by
   split_ifs with hij
@@ -186,13 +195,13 @@ theorem Memory.HoldsWeightedDigraph.sum_weight (h : s.HoldsWeightedDigraph G w) 
     obtain ⟨i', j', hadj, hu', hv'⟩ := h.exists_adj (mem_range.1 hk)
     rwa [Fin.val_injective (hu.symm.trans hu'), Fin.val_injective (hv.symm.trans hv')]
 
-theorem Memory.HoldsDigraph.lt (h : s.HoldsDigraph G) {k : ℕ} (hk : k < s.nat "m") :
+theorem HoldsDigraph.lt (h : s.HoldsDigraph G) {k : ℕ} (hk : k < s.nat "m") :
     s.natArray "u" k < n ∧ s.natArray "v" k < n := by
   obtain ⟨i, j, -, hu, hv⟩ := h.exists_adj hk
   exact ⟨hu ▸ i.isLt, hv ▸ j.isLt⟩
 
 /-- The weight of the edges that leave a vertex. -/
-theorem Memory.HoldsWeightedDigraph.weightBetween_left (h : s.HoldsWeightedDigraph G w)
+theorem HoldsWeightedDigraph.weightBetween_left (h : s.HoldsWeightedDigraph G w)
     (i : Fin n) : Weighted.weightBetween G w {i} univ =
       ∑ k ∈ range (s.nat "m") with s.natArray "u" k = i, s.realArray "w" k := by
   classical
@@ -202,7 +211,7 @@ theorem Memory.HoldsWeightedDigraph.weightBetween_left (h : s.HoldsWeightedDigra
   simp only [and_comm]
 
 /-- The weight of the edges that enter a vertex. -/
-theorem Memory.HoldsWeightedDigraph.weightBetween_right (h : s.HoldsWeightedDigraph G w)
+theorem HoldsWeightedDigraph.weightBetween_right (h : s.HoldsWeightedDigraph G w)
     (j : Fin n) : Weighted.weightBetween G w univ {j} =
       ∑ k ∈ range (s.nat "m") with s.natArray "v" k = j, s.realArray "w" k := by
   classical
@@ -211,7 +220,7 @@ theorem Memory.HoldsWeightedDigraph.weightBetween_right (h : s.HoldsWeightedDigr
   exact sum_congr rfl fun i _ => (h.sum_weight i j).symm
 
 /-- The sum of the weights of the edges. -/
-theorem Memory.HoldsWeightedDigraph.sum_weights (h : s.HoldsWeightedDigraph G w) :
+theorem HoldsWeightedDigraph.sum_weights (h : s.HoldsWeightedDigraph G w) :
     ∑ k ∈ range (s.nat "m"), s.realArray "w" k = Weighted.weightBetween G w univ univ := by
   rw [Weighted.weightBetween_eq_sum_left]
   simp only [h.weightBetween_left]
@@ -220,4 +229,20 @@ theorem Memory.HoldsWeightedDigraph.sum_weights (h : s.HoldsWeightedDigraph G w)
 
 end Directed
 
-end Charikar2000
+/-! ### Graphs without weights -/
+
+/-- A graph is a graph with the weights `1`. -/
+theorem HoldsGraph.weights_one {G : SimpleGraph (Fin n)} {s' : Memory} (h : s.HoldsGraph G)
+    (hw : ∀ k < s.nat "m", s'.realArray "w" k = 1) (hn : s'.nat "n" = s.nat "n")
+    (hm : s'.nat "m" = s.nat "m") (ha : s'.natArray = s.natArray) :
+    s'.HoldsWeightedGraph G fun _ => 1 :=
+  ⟨⟨hn.trans h.vertices, by rw [hm, ha]; exact h.edges⟩, fun _ _ _ k hk _ => hw k (hm ▸ hk)⟩
+
+/-- A directed graph is a directed graph with the weights `1`. -/
+theorem HoldsDigraph.weights_one {G : Digraph (Fin n)} {s' : Memory} (h : s.HoldsDigraph G)
+    (hw : ∀ k < s.nat "m", s'.realArray "w" k = 1) (hn : s'.nat "n" = s.nat "n")
+    (hm : s'.nat "m" = s.nat "m") (ha : s'.natArray = s.natArray) :
+    s'.HoldsWeightedDigraph G fun _ _ => 1 :=
+  ⟨⟨hn.trans h.vertices, by rw [hm, ha]; exact h.edges⟩, fun _ _ _ k hk _ _ => hw k (hm ▸ hk)⟩
+
+end AlgorithmAnalysis.RAM.Memory

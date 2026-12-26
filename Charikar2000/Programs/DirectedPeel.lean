@@ -12,11 +12,12 @@ edges that leave each vertex, and the lists under `I` those of the edges that en
 
 @[expose] public section
 
-namespace Charikar2000
-
 open Function Finset
+open AlgorithmAnalysis RAM
 
 variable {p q O I L z : String} {n : ℕ} {G : Digraph (Fin n)} {w : Fin n → Fin n → ℝ}
+
+namespace Charikar2000.Programs
 
 /-- Removes the vertex `p.x` that the other queue has returned, puts the vertex `q.x` back into `Q`,
 and updates the weight of the edges, the size in the register `z` and the degrees of the other
@@ -56,7 +57,7 @@ theorem drop_spec {P : Queue p} {Q : Queue q} {B B' f₁ f₂ k Φ₁ Φ₂ : �
   rw [← add_assoc] at hQ₁
   refine wp_mono (putBack_spec hQ₁ hj ((hq₁.nat _).trans hx₂) (by omega)) ?_
   rintro s₂ k₂ - ⟨Φ', hQ₂, hs₂, hk₂⟩
-  have hp₂ : SameUnder p s₁ s₂ := hs₂.toSameOutside.sameUnder hpq
+  have hp₂ : SameUnder p s₁ s₂ := hs₂.toAgreeOff.sameUnder hpq
   unfold OpCost at hk₂
   simp only [wp_seq, wp_setReal]
   refine ⟨by omega, by omega, ?_⟩
@@ -67,12 +68,12 @@ theorem drop_spec {P : Queue p} {Q : Queue q} {B B' f₁ f₂ k Φ₁ Φ₂ : �
   have hr : s₂.realArray (p ++ "r") i = -d₁ i := by
     rw [hp₂.realArray, hreal₁, h₁.key i hi]
   have hO₄ : SameUnder O s s₄ := ((hs₁.sameUnder hOp).trans
-    (hs₂.toSameOutside.sameUnder hOq)).trans (under O hO)
+    (hs₂.toAgreeOff.sameUnder hOq)).trans (under O hO)
   refine wp_mono (relax_spec hOq (hQ₂.congr (under q hq)) (hL.congr hO₄) hx₄ (by omega)) ?_
   rintro s₅ k₅ - ⟨Φ₅, hQ₅, hs₅, hord₅, hk₅⟩
   unfold OpCost at hk₅
   have hp₅ : SameUnder p s₂ s₅ := (under p hp).trans (hs₅.sameUnder hpq)
-  have hs₁₂ : SameMain s s₂ := (hs₁.sameMain hp).trans (hs₂.toSameOutside.sameMain hq)
+  have hs₁₂ : SameMain s s₂ := (hs₁.sameMain hp).trans (hs₂.toAgreeOff.sameMain hq)
   have hs₄₅ : SameMain s₄ s₅ := hs₅.sameMain hq
   refine ⟨Φ₅, hP₁.congr (hp₂.trans hp₅), hQ₅, ?_, ?_, ⟨fun x hx => ?_, fun x hx => ?_,
     fun x hx hxe hxz => ?_, ?_, ?_⟩, fun L hLp hLq hL => ?_, by omega⟩
@@ -86,7 +87,7 @@ theorem drop_spec {P : Queue p} {Q : Queue q} {B B' f₁ f₂ k Φ₁ Φ₂ : �
     simp [hs₄, hze.symm, hx₂', hr, sub_eq_add_neg]
   · rw [hs₄₅.real z hz, ← hs₁₂.real z hz]
     simp [hs₄, hze]
-  · exact (((hs₁.sameUnder hLp).trans (hs₂.toSameOutside.sameUnder hLq)).trans (under L hL)).trans
+  · exact (((hs₁.sameUnder hLp).trans (hs₂.toAgreeOff.sameUnder hLq)).trans (under L hL)).trans
       (hs₅.sameUnder hLq)
 
 /-- An iteration of the greedy algorithm. With the keys `-d_S` and `-d_T`, the test says that
@@ -99,7 +100,11 @@ def directedStep (P : Queue p) (Q : Queue q) (O I : String) : Program :=
   .cond ("bd" <ᵣ "e" *ᵣ "e" /ᵣ ("z" *ᵣ "z'"))
     ("bd" ≔ᵣ "e" *ᵣ "e" /ᵣ ("z" *ᵣ "z'") ;; "b" ≔ "t") .skip
 
-namespace Weighted
+end Charikar2000.Programs
+
+namespace Charikar2000.Weighted.Programs
+
+open Charikar2000.Programs
 
 /-! ### The weights between two sets when a vertex is removed -/
 
@@ -206,8 +211,8 @@ theorem finish_spec (hw : IsDirectedWeight G w) (hp : Fresh p) (hq : Fresh q) (h
   have ht : ∀ L, Fresh L → SameUnder L s (s.setNat "t" (s.nat "t" + 1)) := fun L hL =>
     sameUnder_setNat (hL "t" (by simp [mainNames])) _ _
   rw [wp_seq, wp_setNat, wp_cond]
-  simp only [wp_seq, wp_setReal, wp_setNat, wp_skip, Test.Holds, RealExpr.eval, NatExpr.eval,
-    Memory.real_setNat, hdens, best]
+  simp only [wp_seq, wp_setReal, wp_setNat, wp_skip, RAM.Test.Holds, RAM.RealExpr.eval,
+    RAM.NatExpr.eval, Memory.real_setNat, hdens, best]
   refine ⟨by omega, by omega, fun hlt => ⟨by omega, by omega, S, T, ?_, by omega⟩, fun hle =>
     ⟨by omega, S₀, T₀, ?_, by omega⟩⟩
   · have hu : ∀ L, Fresh L → SameUnder L s (((s.setNat "t" (s.nat "t" + 1)).setReal "bd"
@@ -259,22 +264,22 @@ theorem directedStep_spec (hw : IsDirectedWeight G w) (hc : 0 < c) (hp : Fresh p
   refine wp_mono (pop_spec h.left ⟨i₀, hi₀⟩ (by omega)) ?_
   rintro s₁ k₁ - ⟨Φ₁', i, hi, hx₁, hmin₁, hP₁, hs₁, hb₁⟩
   rw [wp_seq]
-  refine wp_mono (pop_spec (h.right.congr (hs₁.toSameOutside.sameUnder hpq.symm)) hT
+  refine wp_mono (pop_spec (h.right.congr (hs₁.toAgreeOff.sameUnder hpq.symm)) hT
     (by unfold OpCost at hb₁; omega)) ?_
   rintro s₂ k₂ - ⟨Φ₂', j, hj, hx₂, hmin₂, hQ₂, hs₂, hb₂⟩
   unfold OpCost at hb₁ hb₂
-  have hp₂ : SameUnder p s₁ s₂ := hs₂.toSameOutside.sameUnder hpq
+  have hp₂ : SameUnder p s₁ s₂ := hs₂.toAgreeOff.sameUnder hpq
   have hP₂ := hP₁.congr hp₂
   have hx₁' : s₂.nat (p ++ "x") = i := (hp₂.nat _).trans hx₁
-  have hm₂ : SameMain s s₂ := (hs₁.toSameOutside.sameMain hp).trans (hs₂.toSameOutside.sameMain hq)
-  have hO₂ := h.outLists.congr ((hs₁.toSameOutside.sameUnder hOp).trans
-    (hs₂.toSameOutside.sameUnder hOq))
-  have hI₂ := h.inLists.congr ((hs₁.toSameOutside.sameUnder hIp).trans
-    (hs₂.toSameOutside.sameUnder hIq))
+  have hm₂ : SameMain s s₂ := (hs₁.toAgreeOff.sameMain hp).trans (hs₂.toAgreeOff.sameMain hq)
+  have hO₂ := h.outLists.congr ((hs₁.toAgreeOff.sameUnder hOp).trans
+    (hs₂.toAgreeOff.sameUnder hOq))
+  have hI₂ := h.inLists.congr ((hs₁.toAgreeOff.sameUnder hIp).trans
+    (hs₂.toAgreeOff.sameUnder hIq))
   have hord₁ : s₂.natArray (p ++ "ord") = s.natArray (p ++ "ord") := by
     rw [hp₂.natArray, hs₁.ord]
   have hord₂ : s₂.natArray (q ++ "ord") = s.natArray (q ++ "ord") := by
-    rw [hs₂.ord, (hs₁.toSameOutside.sameUnder hpq.symm).natArray]
+    rw [hs₂.ord, (hs₁.toAgreeOff.sameUnder hpq.symm).natArray]
   have hr₁ : s₂.realArray (p ++ "r") i = -weightBetween G w {i} T := hP₂.key i hi
   have hr₂ : s₂.realArray (q ++ "r") j = -weightBetween G w S {j} := hQ₂.key j hj
   have hlen₁ := sum_erase_add S (fun i => (Q.opTime + 5) * lenO i + stepTime P Q n B) hi
@@ -283,7 +288,7 @@ theorem directedStep_spec (hw : IsDirectedWeight G w) (hc : 0 < c) (hp : Fresh p
   have hsum₂ := sum_erase_add T (fun j => lenI j + 1) hj
   have htest : ("c" *ᵣ (p ++ "r")⟪p ++ "x"⟫ᵣ <ᵣ (q ++ "r")⟪q ++ "x"⟫ᵣ).Holds s₂ ↔
       weightBetween G w S {j} < c * weightBetween G w {i} T := by
-    simp only [Test.Holds, RealExpr.eval, NatExpr.eval, hx₁', hx₂, hr₁, hr₂,
+    simp only [RAM.Test.Holds, RAM.RealExpr.eval, RAM.NatExpr.eval, hx₁', hx₂, hr₁, hr₂,
       hm₂.real "c" (by simp [mainNames]), h.ratio]
     constructor <;> intro h <;> linarith
   simp only [restTime] at hk hk₀ ⊢
@@ -358,7 +363,9 @@ theorem directedStep_spec (hw : IsDirectedWeight G w) (hc : 0 < c) (hp : Fresh p
       refine ⟨S.erase i, T, S₀', T₀', _, Φ₁', Φ₃, hinv, ?_⟩
       omega
 
-end Weighted
+end Charikar2000.Weighted.Programs
+
+namespace Charikar2000.Programs
 
 /-! ### The setup -/
 
@@ -388,7 +395,7 @@ theorem makeLists_spec {s : Memory} {M : ℕ} {a b : String} (ha : a ∈ mainNam
     Within (makeLists L a b) s (3 * n + 7 * M + 5) fun s' =>
       HoldsLists (n := n) s' L (endCount (s.natArray b) M) (fun j i =>
         ∑ k ∈ range M with s.natArray b k = i ∧ s.natArray a k = j, s.realArray "w" k) ∧
-          s'.nat (L ++ "h") = M ∧ SameOutside L s s' := by
+          s'.nat (L ++ "h") = M ∧ AgreeOff (named L) s s' := by
   set ent : ℕ → ℕ × ℕ × ℝ := fun k => (s.natArray b k, s.natArray a k, s.realArray "w" k) with hent
   refine (Within.seq (emptyLists_spec hn (hL "n" (by simp [mainNames])) ent)
     (T' := 7 * M + 2) fun s₁ ⟨hE, hs₁⟩ _ => ?_).mono (by omega) fun _ h => h
@@ -413,8 +420,8 @@ theorem makeSide_spec {P : Queue p} {s : Memory} {M k : ℕ} {a : String} (ha : 
     (hp : Fresh p) (hLp : Apart L p) (hn : s.nat "n" = n) (hM : s.nat "m" = M)
     (hh : s.nat (L ++ "h") = M) (hk : P.sideTime n M ≤ k) :
     wp (makeSide P L a) (fun s' k' => ∃ Φ, Side P n (n + (M + n)) (M + n) s' univ univ
-      (fun i => ∑ k ∈ range M with s.natArray a k = i, s.realArray "w" k) Φ ∧ SameOutside p s s' ∧
-        k + Φ ≤ k' + P.sideTime n M) s k := by
+      (fun i => ∑ k ∈ range M with s.natArray a k = i, s.realArray "w" k) Φ ∧
+        AgreeOff (named p) s s' ∧ k + Φ ≤ k' + P.sideTime n M) s k := by
   unfold Queue.sideTime at *
   rw [makeSide, wp_seq]
   refine (zeroKeys_spec hn (hp "n" (by simp [mainNames]))).wp (by omega) ?_
@@ -431,17 +438,17 @@ theorem makeSide_spec {P : Queue p} {s : Memory} {M k : ℕ} {a : String} (ha : 
     rw [hr₂, hr₁ i i.isLt, hm₁.natArray a ha, hm₁.realArray _ (by simp [mainNames]), zero_sub]
   rw [wp_seq, wp_setNat, wp_seq]
   refine ⟨by omega, (Within.forLt (N := n) (c := 1) (fun j t => t.nat (p ++ "M") = M + j ∧
-    SameOutside p s t ∧ t.realArray = s₂.realArray) (hp "n" (by simp [mainNames]) _) ?_ ?_ ?_).wp
-      (by omega) ?_⟩
-  · simp [hp "n" (by simp [mainNames]), hs₁₂.nat _ (hp "n" (by simp [mainNames])), hn]
-  · refine ⟨?_, (hs₁₂.trans (sameOutside_setNat _ _ _)).trans (sameOutside_setNat _ _ _), rfl⟩
-    simp [hs₁₂.nat _ (hLp "h"), hh]
+    AgreeOff (named p) s t ∧ t.realArray = s₂.realArray) (hp "n" (by simp [mainNames]) _)
+      ?_ ?_ ?_).wp (by omega) ?_⟩
+  · simp [hp "n" (by simp [mainNames]), (hs₁₂.sameMain hp).nat "n" (by simp [mainNames]), hn]
+  · refine ⟨?_, (hs₁₂.trans (agreeOff_setNat _ _ _)).trans (agreeOff_setNat _ _ _), rfl⟩
+    simp [(hs₁₂.sameUnder hLp).nat "h", hh]
   · rintro j t hj hi hN ⟨h₁, h₂, h₃⟩
     refine Within.of_wp ?_
     rw [wp_setNat]
     refine ⟨le_rfl, by simpa using hi, by simpa [hp "n" (by simp [mainNames])] using hN,
-      by simp [h₁, add_assoc], (h₂.trans (sameOutside_setNat _ _ _)).trans
-        (sameOutside_setNat _ _ _), h₃⟩
+      by simp [h₁, add_assoc], (h₂.trans (agreeOff_setNat _ _ _)).trans
+        (agreeOff_setNat _ _ _), h₃⟩
   · rintro s₃ k₃ ⟨⟨h₁, h₂, h₃⟩, hN, -⟩ - hk₃
     refine wp_mono (start_spec (n := n) (M := M + n) hN (hp "n" (by simp [mainNames])) h₁
       (fun i => by rw [h₃]; exact hkey i) (by omega)) ?_
@@ -449,7 +456,11 @@ theorem makeSide_spec {P : Queue p} {s : Memory} {M k : ℕ} {a : String} (ha : 
     unfold OpCost at hk₄
     exact ⟨Φ, hS, h₂.trans hs₄, by omega⟩
 
-namespace Weighted
+end Charikar2000.Programs
+
+namespace Charikar2000.Weighted.Programs
+
+open Charikar2000.Programs
 
 /-- The time of `directedPeel`, for `n` vertices and `M` edges. -/
 def directedPeelTime (P : Queue p) (Q : Queue q) (n M : ℕ) : ℕ :=
@@ -487,7 +498,7 @@ theorem directedPeel_spec {P : Queue p} {Q : Queue q} {s : Memory} {c : ℝ}
   obtain ⟨-, -, hw₁⟩ := hs₁ "w" (by simp)
   rw [wp_seq, wp_setReal, wp_seq]
   refine ⟨by omega, ?_⟩
-  simp only [RealExpr.eval, hz₁]
+  simp only [RAM.RealExpr.eval, hz₁]
   obtain ⟨s₂, hs₂⟩ : ∃ s₂, s₂ = s₁.setReal "z'" n := ⟨_, rfl⟩
   rw [← hs₂]
   have hn₂ : s₂.nat "n" = n := by rw [hs₂]; exact hn₁.trans hn
@@ -591,8 +602,8 @@ theorem directedPeel_spec {P : Queue p} {Q : Queue q} {s : Memory} {c : ℝ}
       Fintype.card_fin, smul_eq_mul]
     omega
   rintro s' k' ⟨S, T, S₀, T₀, l, Φ₁', Φ₂', hinv', hk'⟩
-  have htest : (RealExpr.zero <ᵣ "z" *ᵣ "z'").Holds s' ↔ S.Nonempty ∧ T.Nonempty := by
-    simp only [Test.Holds, RealExpr.eval, hinv'.sizeLeft, hinv'.sizeRight, ← card_pos]
+  have htest : (.zero <ᵣ "z" *ᵣ "z'").Holds s' ↔ S.Nonempty ∧ T.Nonempty := by
+    simp only [RAM.Test.Holds, RAM.RealExpr.eval, hinv'.sizeLeft, hinv'.sizeRight, ← card_pos]
     norm_cast
     exact Nat.pos_iff_ne_zero.trans (by rw [Nat.mul_ne_zero_iff]; simp [Nat.pos_iff_ne_zero])
   refine ⟨by omega, fun hb => ?_, fun hb => ?_⟩
@@ -620,7 +631,7 @@ theorem directedPeel_spec {P : Queue p} {Q : Queue q} {s : Memory} {c : ℝ}
       exact hinv'.timesRight
     rintro s₀ k₀ hT₀ hf' -
     have hS₀' : s₀.marked n "S" = S₀ := by
-      rw [← hS₀, Memory.marked, Memory.marked, hf'.natArray "S"
+      rw [← hS₀, RAM.Memory.marked, RAM.Memory.marked, hf'.natArray "S"
         (by simp [extract, Program.forLt, Program.natArrayWrites])]
     rw [hS₀', hT₀]
     refine ⟨hinv'.nonempty, fun _ => (S, T) :: l, ?_, ⟨c, rfl, hinv'.mem⟩, fun _ _ => hinv'.le⟩
@@ -662,6 +673,4 @@ theorem directedPeelTime_heap (p q : String) : ∃ C : ℕ, ∀ n m : ℕ, m ≤
   nlinarith [Nat.zero_le (c₁ * m), Nat.zero_le (a * m), Nat.zero_le (c₂ * m), Nat.zero_le (n * l),
     Nat.zero_le (c₁ * (n * l)), Nat.zero_le (a * (n * l)), Nat.zero_le (c₂ * (n * l))]
 
-end Weighted
-
-end Charikar2000
+end Charikar2000.Weighted.Programs

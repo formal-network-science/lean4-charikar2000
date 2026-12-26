@@ -5,56 +5,61 @@ public meta import Lean.DocString
 -- One `import all` line per module of the libraries, so that proofs are visible to the dependency
 -- traversal (the module system hides them from a plain `import`): every module of `Charikar2000/`
 -- (`External/` and the paper's library), the paper's Solution in `palomar/`, and the modules of the
--- libraries this repository requires (of `Nagamochi1992`, those that the heap and the machine
--- need), but no Challenge, which holds a copy of the paper's definitions under the library's names.
+-- libraries this repository requires (of Algorithm Analysis, the real RAM), but no Challenge, which
+-- holds a copy of the paper's definitions under the library's names.
 -- Generate the lines of this repository with
 --   { find Charikar2000 -name '*.lean'; cd palomar && find . -name Solution.lean; } |
 --     sed 's#^\./##; s/\.lean$//; s#/#.#g; s/^/import all /' | sort
+import all AlgorithmAnalysis.RAM
+import all AlgorithmAnalysis.RAM.Charges
+import all AlgorithmAnalysis.RAM.Compose
+import all AlgorithmAnalysis.RAM.Dual
+import all AlgorithmAnalysis.RAM.Fragment
+import all AlgorithmAnalysis.RAM.HollowHeap
+import all AlgorithmAnalysis.RAM.HollowHeap.DeleteMax
+import all AlgorithmAnalysis.RAM.HollowHeap.Heap
+import all AlgorithmAnalysis.RAM.HollowHeap.Program
+import all AlgorithmAnalysis.RAM.HollowHeap.Rank
+import all AlgorithmAnalysis.RAM.HollowHeap.Slots
+import all AlgorithmAnalysis.RAM.HollowHeap.Trees
+import all AlgorithmAnalysis.RAM.Lists
+import all AlgorithmAnalysis.RAM.Logic
+import all AlgorithmAnalysis.RAM.Loops
+import all AlgorithmAnalysis.RAM.Model
+import all AlgorithmAnalysis.RAM.Notation
+import all AlgorithmAnalysis.RAM.Rename
 import all NetworkScience
+import all NetworkScience.ForMathlib.Algebra.BigOperators.DyadSum
 import all NetworkScience.ForMathlib.Algebra.BigOperators.FinPairs
 import all NetworkScience.ForMathlib.Algebra.BigOperators.Sym2
+import all NetworkScience.ForMathlib.Analysis.GeneralizedIterativeScaling
 import all NetworkScience.ForMathlib.Combinatorics.ClassCount
 import all NetworkScience.ForMathlib.Combinatorics.Pairing
+import all NetworkScience.ForMathlib.Combinatorics.SimpleGraph.SupEdge
+import all NetworkScience.ForMathlib.Combinatorics.SimpleGraph.Switching
+import all NetworkScience.ForMathlib.Data.Multiset.MapEq
+import all NetworkScience.ForMathlib.Data.Nat.DigitsUnique
+import all NetworkScience.ForMathlib.LinearAlgebra.Matrix.Irreducible
+import all NetworkScience.ForMathlib.LinearAlgebra.Matrix.Spectrum
 import all NetworkScience.ForMathlib.MeasureTheory.Integral.Dirichlet
+import all NetworkScience.ForMathlib.Order.EventuallyConst
+import all NetworkScience.ForMathlib.Probability.Binomial
+import all NetworkScience.ForMathlib.Probability.ChiSquared
+import all NetworkScience.ForMathlib.Probability.FiniteExponentialFamily
 import all NetworkScience.ForMathlib.Probability.Poisson
 import all NetworkScience.ForMathlib.Probability.PoissonSplitting
+import all NetworkScience.ForMathlib.Probability.SetBernoulli
 import all NetworkScience.Multigraph.Basic
 import all NetworkScience.Multigraph.Blocks
 import all NetworkScience.Multigraph.Configuration
 import all NetworkScience.Multigraph.Directed
 import all NetworkScience.Partition.Basic
 import all NetSciDenseSubgraphs
-import all Nagamochi1992.Basic.Combinatorics.Graph.EdgeCut
-import all Nagamochi1992.Basic.Data.List.Basic
-import all Nagamochi1992.Basic.Data.Set.Card
-import all Nagamochi1992.Cuts
-import all Nagamochi1992.Defs
-import all Nagamochi1992.External.FredmanTarjan1984.HollowHeap.DeleteMax
-import all Nagamochi1992.External.FredmanTarjan1984.HollowHeap.Heap
-import all Nagamochi1992.External.FredmanTarjan1984.HollowHeap.Rank
-import all Nagamochi1992.External.FredmanTarjan1984.HollowHeap.Slots
-import all Nagamochi1992.External.FredmanTarjan1984.HollowHeap.Trees
-import all Nagamochi1992.External.FredmanTarjan1984.PriorityQueue
-import all Nagamochi1992.External.NagamochiIbaraki1992Sparse.Forests
-import all Nagamochi1992.Machine.Basic
-import all Nagamochi1992.Machine.Loops
-import all Nagamochi1992.Machine.Notation
-import all Nagamochi1992.Programs.Chain
-import all Nagamochi1992.Programs.Code
-import all Nagamochi1992.Programs.Representation
-import all Nagamochi1992.Section2
-import all Nagamochi1992.Section3.Partition
-import all Nagamochi1992.Section3.Scan
-import all Nagamochi1992.Section3.ScanLemmas
 import all Charikar2000.Basic.LinearAlgebra.LinearProgram
 import all Charikar2000.Basic.MeasureTheory.Level
 import all Charikar2000.Defs
 import all Charikar2000.External.FredmanTarjan1984.Heap
-import all Charikar2000.Machine.Basic
-import all Charikar2000.Machine.Compose
-import all Charikar2000.Machine.Embed
-import all Charikar2000.Machine.Loops
-import all Charikar2000.Machine.Notation
+import all Charikar2000.Machine
 import all Charikar2000.Programs.Bounds
 import all Charikar2000.Programs.DirectedPeel
 import all Charikar2000.Programs.Disjoint
@@ -115,11 +120,11 @@ open Lean Elab Command
 namespace Audit
 
 /-- The results from prior work, with a short label: the operations of the heap of
-Fredman and Tarjan (1984), proved in `Nagamochi1992`. The traversal stops at them. -/
+Fredman and Tarjan (1984), proved in `AlgorithmAnalysis`. The traversal stops at them. -/
 meta def externalResults : List (String × Name) :=
-  [("[FT], insert", ``Nagamochi1992.External.FredmanTarjan1984.heapInsert_spec),
-   ("[FT], increase", ``Nagamochi1992.External.FredmanTarjan1984.heapIncrease_spec),
-   ("[FT], delete max", ``Nagamochi1992.External.FredmanTarjan1984.heapDeleteMax_spec)]
+  [("[FT], insert", ``Charikar2000.External.FredmanTarjan1984.insert_time),
+   ("[FT], increase", ``Charikar2000.External.FredmanTarjan1984.increase_time),
+   ("[FT], delete max", ``Charikar2000.External.FredmanTarjan1984.deleteMax_time)]
 
 /-- The numbered results of the paper, in the order of the paper. -/
 meta def paperResults : List (String × Name) :=
@@ -148,9 +153,9 @@ meta def paperResults : List (String × Name) :=
    ("thm:2", ``Charikar2000.theorem2),
    ("thm:2, with weights", ``Charikar2000.Weighted.theorem2),
    ("sec3:time.quadratic", ``Charikar2000.greedy_time_quadratic),
-   ("heap:insert", ``Nagamochi1992.External.FredmanTarjan1984.heapInsert_spec),
-   ("heap:increase", ``Nagamochi1992.External.FredmanTarjan1984.heapIncrease_spec),
-   ("heap:delete-max", ``Nagamochi1992.External.FredmanTarjan1984.heapDeleteMax_spec),
+   ("heap:insert", ``Charikar2000.External.FredmanTarjan1984.insert_time),
+   ("heap:increase", ``Charikar2000.External.FredmanTarjan1984.increase_time),
+   ("heap:delete-max", ``Charikar2000.External.FredmanTarjan1984.deleteMax_time),
    ("sec3:time.heap", ``Charikar2000.greedy_time_heap),
    ("sec3:time.sparse", ``Charikar2000.heap_bound_isLittleO),
    ("sec3:dual", ``Charikar2000.dual_feasible_iff),
@@ -228,7 +233,7 @@ paper's library and the Solution), but not the Challenge, or of a library that t
 requires beyond Mathlib. -/
 meta def isLibraryModule (m : Name) : Bool :=
   m != `Charikar2000.Challenge &&
-    [`Charikar2000, `Nagamochi1992, `NetworkScience, `NetSciDenseSubgraphs].any (·.isPrefixOf m)
+    [`Charikar2000, `AlgorithmAnalysis, `NetworkScience, `NetSciDenseSubgraphs].any (·.isPrefixOf m)
 
 /-- The constants declared in the library. -/
 meta def libraryConstants (env : Environment) : NameSet := Id.run do

@@ -44,8 +44,8 @@ and E5 below), without effect on the results.
 | Theorem 3 | [`theorem3`](Charikar2000/Section4/LinearProgram.lean#L442), [`theorem3_computed`](Charikar2000/Section4/LinearProgram.lean#L451) | `d(G)` is the largest of the optimal values of the linear programs `LP(c)`, for the ratios `c = \|S\|/\|T\|`, and the solution of a program with the largest value gives sets of maximum density in the same way |
 | Theorem 4 | [`theorem4`](Charikar2000/Section5/Greedy.lean#L639) | the greedy algorithm for `d(G)`, run for each ratio `c`, returns a pair with at least half of the density `d(G)` |
 | Section 5.2 | [`greedy_two_add`](Charikar2000/Section5/Greedy.lean#L662) | `O(log n / ε)` values of `c` give a factor `2 + ε` |
-| Sections 3 and 5.2 | [`greedy_time_quadratic`](Charikar2000/RunningTimes.lean#L61), [`greedy_time_heap`](Charikar2000/RunningTimes.lean#L74), [`directedGreedy_time_quadratic`](Charikar2000/RunningTimes.lean#L146), [`directedGreedy_time_heap`](Charikar2000/RunningTimes.lean#L160) | the greedy algorithms run in time `O(n²)`, and `O(m + n log n)` with a heap, for one value of `c` in the directed case |
-| Abstract | [`maxDirectedDensity_time_polynomial`](Charikar2000/RunningTimes.lean#L198) | a program finds sets that maximize `d(S, T)` in polynomial time |
+| Sections 3 and 5.2 | [`greedy_time_quadratic`](Charikar2000/RunningTimes.lean#L61), [`greedy_time_heap`](Charikar2000/RunningTimes.lean#L75), [`directedGreedy_time_quadratic`](Charikar2000/RunningTimes.lean#L148), [`directedGreedy_time_heap`](Charikar2000/RunningTimes.lean#L162) | the greedy algorithms run in time `O(n²)`, and `O(m + n log n)` with a heap, for one value of `c` in the directed case |
+| Abstract | [`maxDirectedDensity_time_polynomial`](Charikar2000/RunningTimes.lean#L199) | a program finds sets that maximize `d(S, T)` in polynomial time |
 
 Every claim of the paper with its Lean name and its dependencies is in
 [`REPORT.md`](docs/Charikar2000/REPORT.md), Section 8.
@@ -80,7 +80,7 @@ and the repaired step of Lemmas 2 and 6 (E2).
 | Library | Provides |
 | --- | --- |
 | Mathlib | graphs, finite sums, the real numbers, integrals |
-| [lean4-nagamochi1992](https://github.com/formal-network-science/lean4-nagamochi1992) (`Nagamochi1992`) | the heap, with its running times |
+| [Algorithm Analysis](https://github.com/vltanh/lean4-algorithm-analysis) (`AlgorithmAnalysis`) | the real RAM: programs, their semantics, a logic for their running times, and the heap |
 | [lean4-netsci](https://github.com/formal-network-science/lean4-netsci) (`NetworkScience`), [lean4-netsci-dense-subgraphs](https://github.com/formal-network-science/lean4-netsci-dense-subgraphs) (`NetSciDenseSubgraphs`) | the libraries of the collection and of the hub, which every paper of the hub requires |
 
 ## Palomar
@@ -109,7 +109,7 @@ Lean and Mathlib `v4.37.0-rc1` ([`lean-toolchain`](lean-toolchain), [`lake-manif
 | --- | --- |
 | [`Charikar2000/`](Charikar2000) | the paper's library: `Defs` (the definitions of the Challenge), `Section1` to `Section6`, `RunningTimes` |
 | [`Charikar2000/Weighted/`](Charikar2000/Weighted) | the definitions for graphs with weights, in which the proofs are made |
-| [`Charikar2000/Machine/`](Charikar2000/Machine) | the programs, their semantics and a logic for their running times |
+| [`Charikar2000/Machine.lean`](Charikar2000/Machine.lean) | the machine of the statements, and the translation of the programs of Algorithm Analysis to it |
 | [`Charikar2000/Programs/`](Charikar2000/Programs) | the greedy algorithms as programs, a priority queue, the program for disjoint sets, and in `Exact/` the exact computation of `d(G)` |
 | [`Charikar2000/Basic/`](Charikar2000/Basic) | general mathematics: integrals over levels, linear programs and their duals |
 | [`Charikar2000/External/`](Charikar2000/External) | the cited result |

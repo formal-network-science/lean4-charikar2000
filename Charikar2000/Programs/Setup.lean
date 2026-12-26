@@ -10,10 +10,10 @@ the set that was the best. -/
 
 @[expose] public section
 
-namespace Charikar2000
+namespace Charikar2000.Programs
 
 open Function Finset
-open Nagamochi1992.Programs (Chain)
+open AlgorithmAnalysis RAM
 
 variable {q L a b : String} {n h M k : ℕ} {s : Memory}
 
@@ -40,10 +40,11 @@ theorem SameMain.trans {s s' s'' : Memory} (h : SameMain s s') (h' : SameMain s'
     fun x hx => (h'.real x hx).trans (h.real x hx),
     fun x hx => (h'.realArray x hx).trans (h.realArray x hx)⟩
 
-theorem SameOutside.sameMain {s s' : Memory} (h : SameOutside q s s') (hq : Fresh q) :
-    SameMain s s' :=
-  ⟨fun x hx => h.nat x (hq x hx), fun x hx => h.natArray x (hq x hx),
-    fun x hx => h.real x (hq x hx), fun x hx => h.realArray x (hq x hx)⟩
+theorem _root_.AlgorithmAnalysis.RAM.AgreeOff.sameMain {s s' : Memory}
+    (h : AgreeOff (named q) s s') (hq : Fresh q) : SameMain s s' :=
+  have hx x (hx : x ∈ mainNames) : x ∉ named q := notMem_named_iff.2 (hq x hx)
+  ⟨fun x h' => h.nat x (hx x h'), fun x h' => h.natArray x (hx x h'),
+    fun x h' => h.real x (hx x h'), fun x h' => h.realArray x (hx x h')⟩
 
 /-! ### The lists of entries -/
 
@@ -71,13 +72,13 @@ structure HoldsEntries (s : Memory) (L : String) (n : ℕ) (ent : ℕ → ℕ ×
 
 theorem emptyLists_spec (hn : s.nat "n" = n) (hL : ∀ z, "n" ≠ L ++ z) (ent : ℕ → ℕ × ℕ × ℝ) :
     Within (emptyLists L) s (3 * n + 3) fun s' =>
-      HoldsEntries s' L n ent 0 ∧ SameOutside L s s' := by
+      HoldsEntries s' L n ent 0 ∧ AgreeOff (named L) s s' := by
   refine (Within.frame (Within.seq (T := 1) (T' := 3 * n + 2) (R' := fun s' => HoldsEntries s' L n
     ent 0) (R := fun s' => s' = s.setNat (L ++ "h") 0) (Within.setNat rfl) ?_)).mono (by omega)
-    fun s' h => ⟨h.1, h.2.sameOutside (by simp [Program.forLt, Program.natWrites])
-      (by simp [Program.forLt, Program.natArrayWrites])
-      (by simp [Program.forLt, Program.realWrites])
-      (by simp [Program.forLt, Program.realArrayWrites])⟩
+    fun s' h => ⟨h.1, h.2.agreeOff ⟨by simp [named, Program.forLt, Program.natWrites],
+      by simp [named, Program.forLt, Program.natArrayWrites],
+      by simp [named, Program.forLt, Program.realWrites],
+      by simp [named, Program.forLt, Program.realArrayWrites]⟩⟩
   rintro _ rfl -
   refine (Within.forLt (N := n) (c := 1) (fun j t => t.nat (L ++ "h") = 0 ∧
     ∀ i < j, t.natArray (L ++ "head") i = 0) (hL _) (by simp [hL, hn]) (by simp) ?_).mono
@@ -127,14 +128,14 @@ theorem addEntries_spec {ent : ℕ → ℕ × ℕ × ℝ} (hM : s.nat "m" = M)
     (hs : HoldsEntries s L n ent h) (hL : EdgeNames L a b)
     (hent : ∀ j < M, ent (h + j) = (s.natArray b j, s.natArray a j, s.realArray "w" j)) :
     Within (addEntries L a b) s (7 * M + 2) fun s' =>
-      HoldsEntries s' L n ent (h + M) ∧ SameOutside L s s' := by
+      HoldsEntries s' L n ent (h + M) ∧ AgreeOff (named L) s s' := by
   refine (Within.frame (Within.forLt (c := 5) (fun j t => HoldsEntries t L n ent (h + j) ∧
     t.natArray a = s.natArray a ∧ t.natArray b = s.natArray b ∧ t.realArray "w" = s.realArray "w")
-      (hL.m _) hM ?_ ?_)).mono le_rfl fun s' h => ⟨h.1.1.1, h.2.sameOutside
-        (by simp [Program.forLt, Program.natWrites])
-        (by simp [Program.forLt, Program.natArrayWrites])
-        (by simp [Program.forLt, Program.realWrites])
-        (by simp [Program.forLt, Program.realArrayWrites])⟩
+      (hL.m _) hM ?_ ?_)).mono le_rfl fun s' h => ⟨h.1.1.1, h.2.agreeOff
+        ⟨by simp [named, Program.forLt, Program.natWrites],
+        by simp [named, Program.forLt, Program.natArrayWrites],
+        by simp [named, Program.forLt, Program.realWrites],
+        by simp [named, Program.forLt, Program.realArrayWrites]⟩⟩
   · exact ⟨⟨by simpa using hs.size, hs.to_eq, hs.wt_eq, hs.chain⟩, rfl, rfl, rfl⟩
   · rintro j t hj hj' hM' ⟨ht, hta, htb, htw⟩
     have he := hent j hj
@@ -193,12 +194,13 @@ def addKeys (q a : String) : Program :=
 
 theorem zeroKeys_spec (hn : s.nat "n" = n) (hq : ∀ z, "n" ≠ q ++ z) :
     Within (zeroKeys q) s (3 * n + 2) fun s' =>
-      (∀ i < n, s'.realArray (q ++ "r") i = 0) ∧ SameOutside q s s' := by
+      (∀ i < n, s'.realArray (q ++ "r") i = 0) ∧ AgreeOff (named q) s s' := by
   refine (Within.frame (Within.forLt (c := 1) (fun j t => ∀ i < j, t.realArray (q ++ "r") i = 0)
-    (hq _) hn (by simp) ?_)).mono le_rfl fun s' h => ⟨h.1.1, h.2.sameOutside
-      (by simp [Program.forLt, Program.natWrites]) (by simp [Program.forLt, Program.natArrayWrites])
-      (by simp [Program.forLt, Program.realWrites])
-      (by simp [Program.forLt, Program.realArrayWrites])⟩
+    (hq _) hn (by simp) ?_)).mono le_rfl fun s' h => ⟨h.1.1, h.2.agreeOff
+      ⟨by simp [named, Program.forLt, Program.natWrites],
+      by simp [named, Program.forLt, Program.natArrayWrites],
+      by simp [named, Program.forLt, Program.realWrites],
+      by simp [named, Program.forLt, Program.realArrayWrites]⟩⟩
   intro j t hj hi hN ht
   refine Within.of_wp ?_
   rw [wp_setRealArray]
@@ -210,20 +212,21 @@ theorem zeroKeys_spec (hn : s.nat "n" = n) (hq : ∀ z, "n" ≠ q ++ z) :
 theorem addKeys_spec (hM : s.nat "m" = M) (hq : EdgeNames q a a) :
     Within (addKeys q a) s (3 * M + 2) fun s' =>
       (∀ y, s'.realArray (q ++ "r") y = s.realArray (q ++ "r") y -
-        ∑ e ∈ range M with s.natArray a e = y, s.realArray "w" e) ∧ SameOutside q s s' := by
+        ∑ e ∈ range M with s.natArray a e = y, s.realArray "w" e) ∧ AgreeOff (named q) s s' := by
   refine (Within.frame (Within.forLt (c := 1) (fun j t => t.natArray a = s.natArray a ∧
     t.realArray "w" = s.realArray "w" ∧ ∀ y, t.realArray (q ++ "r") y = s.realArray (q ++ "r") y -
       ∑ e ∈ range j with s.natArray a e = y, s.realArray "w" e)
-    (hq.m _) hM (by simp) ?_)).mono le_rfl fun s' h => ⟨h.1.1.2.2, h.2.sameOutside
-      (by simp [Program.forLt, Program.natWrites]) (by simp [Program.forLt, Program.natArrayWrites])
-      (by simp [Program.forLt, Program.realWrites])
-      (by simp [Program.forLt, Program.realArrayWrites])⟩
+    (hq.m _) hM (by simp) ?_)).mono le_rfl fun s' h => ⟨h.1.1.2.2, h.2.agreeOff
+      ⟨by simp [named, Program.forLt, Program.natWrites],
+      by simp [named, Program.forLt, Program.natArrayWrites],
+      by simp [named, Program.forLt, Program.realWrites],
+      by simp [named, Program.forLt, Program.realArrayWrites]⟩⟩
   rintro j t hj hi hN ⟨hta, htw, ht⟩
   refine Within.of_wp ?_
   rw [wp_setRealArray]
   refine ⟨le_rfl, by simpa using hi, by simpa using hN, by simpa using hta,
     by simpa [hq.w] using htw, fun y => ?_⟩
-  simp only [NatExpr.eval, RealExpr.eval, hi, hta, htw, Memory.realArray_setNat,
+  simp only [RAM.NatExpr.eval, RAM.RealExpr.eval, hi, hta, htw, Memory.realArray_setNat,
     Memory.realArray_setRealArray, ite_true, ht, range_add_one, filter_insert]
   by_cases hy : s.natArray a j = y
   · subst hy
@@ -279,28 +282,28 @@ def Queue.startTime (Q : Queue q) (n M : ℕ) : ℕ := Q.initTime (n + M) + (Q.o
 theorem start_spec {Q : Queue q} {d : Fin n → ℝ} (hn : s.nat "n" = n) (hq : ∀ z, "n" ≠ q ++ z)
     (hM : s.nat (q ++ "M") = M) (hr : ∀ i : Fin n, s.realArray (q ++ "r") i = -d i)
     (hk : Q.startTime n M ≤ k) :
-    wp (start Q) (fun s' k' => ∃ Φ', Side Q n (n + M) M s' univ univ d Φ' ∧ SameOutside q s s' ∧
-      OpCost k k' 0 Φ' (Q.startTime n M)) s k := by
+    wp (start Q) (fun s' k' => ∃ Φ', Side Q n (n + M) M s' univ univ d Φ' ∧
+      AgreeOff (named q) s s' ∧ OpCost k k' 0 Φ' (Q.startTime n M)) s k := by
   unfold Queue.startTime at hk
   rw [start, wp_seq, wp_setNat, wp_seq]
   refine ⟨by omega, wp_mono (Q.init_spec (N := n) (M := M) (s.realArray (q ++ "r")) (by simp [hn])
     (by simp [hM]) (by omega)) ?_⟩
   rintro s₁ k₁ - ⟨hQ, hs₁, hk₁⟩
-  have hs₁' : SameOutside q s s₁ := (sameOutside_setNat _ _ _).trans hs₁.toSameOutside
+  have hs₁' : AgreeOff (named q) s s₁ := (agreeOff_setNat _ _ _).trans hs₁.toAgreeOff
   have hr₁ : s₁.realArray (q ++ "r") = s.realArray (q ++ "r") := hs₁.r
   refine wp_forLt (N := n) (fun j t k' => ∃ Φ, Q.Is n (n + M) (n + M - j) t {x | x < j}
       (s.realArray (q ++ "r")) Φ ∧ (∀ i < j, t.natArray (q ++ "alive") i = 1) ∧
-        SameOutside q s t ∧ t.realArray (q ++ "r") = s.realArray (q ++ "r") ∧
+        AgreeOff (named q) s t ∧ t.realArray (q ++ "r") = s.realArray (q ++ "r") ∧
           k₁ + Φ + (Q.opTime + 4) * (n - j) + 1 ≤ k' + (Q.opTime + 4) * n + 2)
-    (hq _) (by rw [hs₁'.nat _ hq, hn]) ⟨by omega, 0, ?_⟩ ?_ ?_
-  · refine ⟨?_, by simp, hs₁'.trans (sameOutside_setNat _ _ _), hr₁, by simp; omega⟩
+    (hq _) (by rw [hs₁'.nat _ (notMem_named_iff.2 hq), hn]) ⟨by omega, 0, ?_⟩ ?_ ?_
+  · refine ⟨?_, by simp, hs₁'.trans (agreeOff_setNat _ _ _), hr₁, by simp; omega⟩
     simpa using Q.congr hQ (s' := s₁.setNat (q ++ "cur") 0) (κ' := s.realArray (q ++ "r"))
       ⟨fun z _ h => by simp [h], fun _ _ _ => rfl, fun _ => rfl, fun _ _ => rfl⟩ (by simp)
   · rintro j t k' hj hi hN ⟨Φ, hQ, hal, hs, hrt, hk'⟩
     obtain ⟨e, he⟩ : ∃ e, n - j = e + 1 := ⟨n - j - 1, by omega⟩
     have he' : n - (j + 1) = e := by omega
     rw [he, Nat.mul_succ] at hk'
-    simp only [wp_seq, wp_setNatArray, wp_setNat, NatExpr.eval, Memory.nat_setNatArray, hi]
+    simp only [wp_seq, wp_setNatArray, wp_setNat, RAM.NatExpr.eval, Memory.nat_setNatArray, hi]
     set t₁ := (t.setNatArray (q ++ "alive") j (0 + 1)).setNat (q ++ "y") j with ht₁
     have hf : n + M - j = n + M - (j + 1) + 1 := by omega
     rw [hf] at hQ
@@ -311,12 +314,12 @@ theorem start_spec {Q : Queue q} {d : Fin n → ℝ} (hn : s.nat "n" = n) (hq : 
       wp_mono (Q.insert_spec hQ₁ (by simp [ht₁]) (by simpa [ht₁] using hj) (by omega)) ?_⟩
     rintro t₂ k₂ - ⟨Φ₂, hQ₂, hk, hk₂⟩
     have hr₁ : t₁.realArray (q ++ "r") = s.realArray (q ++ "r") := hrt
-    have hs₁ : SameOutside q s t₁ := (hs.trans (sameOutside_setNatArray _ _ _ _)).trans
-      (sameOutside_setNat _ _ _)
+    have hs₁ : AgreeOff (named q) s t₁ := (hs.trans (agreeOff_setNatArray _ _ _ _)).trans
+      (agreeOff_setNat _ _ _)
     unfold OpCost at hk₂
-    refine ⟨by rw [hk.cur]; simpa [ht₁] using hi, by rw [(hs₁.trans hk.toSameOutside).nat _ hq, hn],
-      by omega, Φ₂, ?_, fun i hi' => ?_,
-      (hs₁.trans hk.toSameOutside).trans (sameOutside_setNat _ _ _), ?_, ?_⟩
+    refine ⟨by rw [hk.cur]; simpa [ht₁] using hi,
+      by rw [(hs₁.trans hk.toAgreeOff).nat _ (notMem_named_iff.2 hq), hn], by omega, Φ₂, ?_,
+      fun i hi' => ?_, (hs₁.trans hk.toAgreeOff).trans (agreeOff_setNat _ _ _), ?_, ?_⟩
     · rw [hr₁, update_eq_self] at hQ₂
       have hX : insert (t₁.nat (q ++ "y")) {x | x < j} = {x | x < j + 1} := by
         ext x; simp [ht₁]; omega
@@ -419,6 +422,6 @@ theorem extract_spec {out : String} (hn : s.nat "n" = n) (hq : ∀ z, "n" ≠ q 
     · simp [hmem, h'']
   · rintro t ⟨⟨-, -, -, h⟩, -, -⟩
     ext i
-    simp [Memory.marked, h i i.isLt]
+    simp [RAM.Memory.marked, h i i.isLt]
 
-end Charikar2000
+end Charikar2000.Programs

@@ -18,11 +18,10 @@ maximum density. -/
 
 @[expose] public section
 
-namespace Charikar2000
+namespace Charikar2000.Exact
 
 open Finset
-
-namespace Exact
+open AlgorithmAnalysis RAM
 
 variable {s : Memory} {u v : ℕ → ℕ} {n m : ℕ}
 
@@ -41,13 +40,13 @@ theorem setup_spec (hi : Input s u v n m) : Within setup s (5 * n + 5) fun s' =>
     (by simp) ?_).wp (by omega) ?_⟩
   · rintro j t hj hjt hn ⟨hN, h⟩
     apply Within.of_wp
-    simp only [wp_seq, wp_setReal, wp_setNatArray, RealExpr.eval, NatExpr.eval]
+    simp only [wp_seq, wp_setReal, wp_setNatArray, RAM.RealExpr.eval, RAM.NatExpr.eval]
     refine ⟨by omega, by omega, by omega, hjt, hn, by simp [hN], fun i hij => ?_⟩
     rcases Nat.lt_succ_iff_lt_or_eq.1 hij with hij | rfl
     · simpa [hjt, hij.ne] using h i hij
     · simp [hjt]
   · rintro t k ⟨⟨hN, h⟩, -, -⟩ - hk
-    simp only [wp_seq, wp_setReal, RealExpr.eval, two]
+    simp only [wp_seq, wp_setReal, RAM.RealExpr.eval, two]
     refine ⟨by omega, by omega, ?_, by simp [hN], ?_⟩
     · have hS : ∀ a, (∀ i < n, t.natArray a i = 0) → markedBelow t n a = ∅ := fun a ha =>
         filter_eq_empty_iff.2 fun i hi' => by simp [ha i (mem_range.1 hi')]
@@ -276,7 +275,7 @@ theorem directedDensity_sq (h : s.HoldsDigraph G) (S T : Finset (Fin n)) :
 theorem markedBelow_eq (s : Memory) (n : ℕ) (a : String) :
     markedBelow s n a = (s.marked n a).map Fin.valEmbedding := by
   ext i
-  simp only [markedBelow, Memory.marked, mem_filter, mem_range, mem_map, mem_univ, true_and,
+  simp only [markedBelow, RAM.Memory.marked, mem_filter, mem_range, mem_map, mem_univ, true_and,
     Fin.valEmbedding_apply]
   constructor
   · rintro ⟨hi, h⟩
@@ -284,14 +283,10 @@ theorem markedBelow_eq (s : Memory) (n : ℕ) (a : String) :
   · rintro ⟨j, h, rfl⟩
     exact ⟨j.isLt, h⟩
 
-end Exact
-
-open Exact in
-/-- A program finds sets `S` and `T` of maximum density in polynomial time. -/
-theorem exact_time : ∃ (P : Program) (C k : ℕ), ∀ (n : ℕ) (G : Digraph (Fin n)) (s : Memory),
-    s.HoldsDigraph G → ∃ t s', Runs P s t s' ∧ t ≤ C * (n + 1) ^ k ∧
+/-- The program finds sets `S` and `T` of maximum density in polynomial time. -/
+theorem exact_time (h : s.HoldsDigraph G) :
+    Within exactProgram s (20610 * (n + 1) ^ 24) fun s' =>
       directedDensity G (s'.marked n "S") (s'.marked n "T") = maxDirectedDensity G := by
-  refine ⟨exactProgram, 20610, 24, fun n G s h => ?_⟩
   obtain ⟨t, s', hr, ht, hbest, hall⟩ :=
     exactProgram_spec (input_of_holdsDigraph h) (edges_le_sq h)
   refine ⟨t, s', hr, ht, le_antisymm ?_ ?_⟩
@@ -319,4 +314,4 @@ theorem exact_time : ∃ (P : Program) (C k : ℕ), ∀ (n : ℕ) (G : Digraph (
   exact hall _ _ hS.card_pos (hcard S) hT.card_pos (hcard T) _ _ (hsub S) (hsub T) (card_map _)
     (card_map _)
 
-end Charikar2000
+end Charikar2000.Exact

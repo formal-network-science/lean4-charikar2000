@@ -51,7 +51,7 @@ sources:
     relationship: "background"
     note: >-
       The amortized times of a heap: constant for the insertion of an item and the improvement of a key,
-      logarithmic for the deletion of a best item. Proved in lean4-nagamochi1992 for another data structure,
+      logarithmic for the deletion of a best item. Proved in Algorithm Analysis for another data structure,
       the hollow heap. The article was not consulted.
   - title: "Hollow heaps"
     authors:
@@ -67,11 +67,11 @@ sources:
       The data structure of the heap, with a variant of the article's analysis.
 
 related_formalizations:
-  - id: "https://github.com/formal-network-science/lean4-nagamochi1992"
+  - id: "https://github.com/vltanh/lean4-algorithm-analysis"
     relationship: "builds-on"
     note: >-
-      Lean 4, by the same maintainer. Its heap, with the proof of its running times, runs here on a machine
-      that extends its own with the subtraction, multiplication and division of real numbers.
+      Lean 4, by the same maintainer. Its real RAM, the program logic for running times and the hollow heap are
+      used here, for the proofs of the running times.
   - id: "https://www.isa-afp.org/entries/Random_Graph_Subgraph_Threshold.html"
     relationship: "independent"
     note: >-
@@ -236,5 +236,5 @@ alignment:
       note: "a program finds sets that maximize d(S, T) in polynomial time, by another algorithm than the paper's (E1)"
 
 acknowledgements: >-
-  Mathlib (graphs, finite sums, real numbers, integrals). lean4-nagamochi1992, for the machine and the heap. The
+  Mathlib (graphs, finite sums, real numbers, integrals). Algorithm Analysis, for the real RAM and the heap. The
   libraries of the collection, NetworkScience and NetSciDenseSubgraphs.

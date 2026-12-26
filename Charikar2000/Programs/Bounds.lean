@@ -11,9 +11,10 @@ the prefixes that the programs use, and the weights `1` for a graph without weig
 
 @[expose] public section
 
-namespace Charikar2000
+namespace Charikar2000.Programs
 
 open Finset
+open AlgorithmAnalysis RAM
 
 /-! ### Prefixes -/
 
@@ -83,18 +84,4 @@ theorem unitWeights_spec : Within unitWeights s (3 * s.nat "m" + 2) fun s' =>
   · simp [Function.update_apply, ht i hi']
   · simp [hi]
 
-/-- A graph is a graph with the weights `1`. -/
-theorem Memory.HoldsGraph.weights_one {G : SimpleGraph (Fin n)} {s' : Memory} (h : s.HoldsGraph G)
-    (hw : ∀ k < s.nat "m", s'.realArray "w" k = 1) (hn : s'.nat "n" = s.nat "n")
-    (hm : s'.nat "m" = s.nat "m") (ha : s'.natArray = s.natArray) :
-    s'.HoldsWeightedGraph G fun _ => 1 :=
-  ⟨⟨hn.trans h.vertices, by rw [hm, ha]; exact h.edges⟩, fun _ _ _ k hk _ => hw k (hm ▸ hk)⟩
-
-/-- A directed graph is a directed graph with the weights `1`. -/
-theorem Memory.HoldsDigraph.weights_one {G : Digraph (Fin n)} {s' : Memory} (h : s.HoldsDigraph G)
-    (hw : ∀ k < s.nat "m", s'.realArray "w" k = 1) (hn : s'.nat "n" = s.nat "n")
-    (hm : s'.nat "m" = s.nat "m") (ha : s'.natArray = s.natArray) :
-    s'.HoldsWeightedDigraph G fun _ _ => 1 :=
-  ⟨⟨hn.trans h.vertices, by rw [hm, ha]; exact h.edges⟩, fun _ _ _ k hk _ _ => hw k (hm ▸ hk)⟩
-
-end Charikar2000
+end Charikar2000.Programs

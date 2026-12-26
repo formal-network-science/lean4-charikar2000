@@ -13,10 +13,10 @@ only. -/
 
 @[expose] public section
 
-namespace Charikar2000
+namespace Charikar2000.Programs
 
 open Function Finset
-open Nagamochi1992.Programs (Chain)
+open AlgorithmAnalysis RAM
 
 variable {n : ℕ}
 
@@ -129,12 +129,12 @@ theorem probe_spec {L A B a : String} {s : Memory} {len : Fin n → ℕ} {W : Fi
                 by simp, by omega⟩ ?_⟩
   rintro t k ⟨l₁, hc, hti, htn, htr, hts, hk⟩
   refine ⟨by omega, fun hb => ?_, fun hb => ?_⟩
-  · simp only [Test.Holds, NatExpr.eval] at hb
+  · simp only [RAM.Test.Holds, RAM.NatExpr.eval] at hb
     obtain ⟨l₂, rfl, hc₂⟩ := hc.eq_cons hb.ne'
     simp only [List.length_cons, List.map_cons, List.sum_cons] at hk hts
     generalize he : t.nat "cur" - 1 = e at *
-    simp only [wp_seq, wp_setNat, wp_cond, wp_setReal, wp_skip, Test.Holds, NatExpr.eval,
-      RealExpr.eval, Memory.nat_setNat, Memory.natArray_setNat, Memory.realArray_setNat,
+    simp only [wp_seq, wp_setNat, wp_cond, wp_setReal, wp_skip, RAM.Test.Holds, RAM.NatExpr.eval,
+      RAM.RealExpr.eval, Memory.nat_setNat, Memory.natArray_setNat, Memory.realArray_setNat,
       Memory.nat_setReal, Memory.natArray_setReal, Memory.realArray_setReal, String.reduceEq,
       ite_true, ite_false, he, hti, htn, htr]
     refine ⟨by omega, by omega, fun h₁ => ?_, fun h₁ => ⟨by omega, fun h₂ => ⟨by omega,
@@ -149,12 +149,13 @@ theorem probe_spec {L A B a : String} {s : Memory} {len : Fin n → ℕ} {W : Fi
     · simp [probeWeight, h₁, h₂, h₃]; ring
     · simp [probeWeight, h₁, h₂]
   · have hb : t.nat "cur" = 0 := by simpa using hb
-    rw [hb, Nagamochi1992.Programs.chain_zero] at hc
+    rw [hb, chain_zero] at hc
     subst hc
     simpa using hts
 
 /-- A program that writes no name under `p` keeps them all. -/
-theorem Frame.sameUnder {P : Program} {p : String} {s s' : Memory} (h : Frame P s s')
+theorem _root_.AlgorithmAnalysis.RAM.Frame.sameUnder {P : Program} {p : String} {s s' : Memory}
+    (h : Frame P s s')
     (h₁ : ∀ x ∈ P.natWrites, ∀ z, x ≠ p ++ z) (h₂ : ∀ x ∈ P.natArrayWrites, ∀ z, x ≠ p ++ z)
     (h₃ : ∀ x ∈ P.realWrites, ∀ z, x ≠ p ++ z) (h₄ : ∀ x ∈ P.realArrayWrites, ∀ z, x ≠ p ++ z) :
     SameUnder p s s' :=
@@ -175,7 +176,7 @@ theorem copyMarks_spec {A A' : String} {s : Memory} (hA : A ≠ A') (hn : s.nat 
     obtain hi' | rfl := Nat.lt_succ_iff_lt_or_eq.1 hi'
     · rw [update_of_ne hi'.ne]; exact h₂ i hi'
     · simpa using hv
-  simp only [wp_cond, wp_setNatArray, Test.Holds, NatExpr.eval, hi, h₁, zero_add]
+  simp only [wp_cond, wp_setNatArray, RAM.Test.Holds, RAM.NatExpr.eval, hi, h₁, zero_add]
   refine ⟨by omega, fun h => ⟨by omega, by simpa using hi, by simpa using hN, by simp [hA, h₁], ?_⟩,
     fun h => ⟨by omega, by simpa using hi, by simpa using hN, by simp [hA, h₁], ?_⟩⟩
   · simpa using write 1 (by simp [h])
@@ -247,7 +248,7 @@ theorem disjointStep_spec {G : Digraph (Fin n)} {S T A B : Finset (Fin n)} {lenO
       · rwa [Fin.val_injective hj]⟩
   refine Within.of_wp ?_
   rw [disjointStep, wp_cond]
-  simp only [Test.Holds, NatExpr.eval, hi, zero_add, h.left, h.right, wp_cond, wp_skip]
+  simp only [RAM.Test.Holds, RAM.NatExpr.eval, hi, zero_add, h.left, h.right, wp_cond, wp_skip]
   refine ⟨by omega, fun hA => ⟨by omega, fun hB => ?_, fun hB => ⟨by omega, A, B, keep (.inr hB)⟩⟩,
     fun hA => ⟨by omega, A, B, keep (.inl hA)⟩⟩
   rw [wp_seq]
@@ -281,8 +282,8 @@ theorem disjointStep_spec {G : Digraph (Fin n)} {S T A B : Finset (Fin n)} {lenO
       splitWeight (withoutLoops G) (A.erase i) B =
       2 * splitWeight (withoutLoops G) A B := by
     convert splitWeight_erase_add loops hA hB
-  simp only [wp_cond, wp_setNatArray, Test.Holds, RealExpr.eval, NatExpr.eval, hi₂', hi₂, ho₂, ho₁,
-    Nat.cast_lt]
+  simp only [wp_cond, wp_setNatArray, RAM.Test.Holds, RAM.RealExpr.eval, RAM.NatExpr.eval, hi₂',
+    hi₂, ho₂, ho₁, Nat.cast_lt]
   have hO : ∀ (a : String), (∀ z, a ≠ "O." ++ z) → HoldsLists (s₂.setNatArray a i 0) "O." lenO
       fun j i => if G.Adj i j then 1 else 0 := fun a ha =>
     hlists (fun z => by rw [(sameUnder_setNatArray ha s₂ i 0).natArray, ha₂]) hr₂ h.outLists
@@ -383,9 +384,9 @@ theorem disjointSets_spec {G : Digraph (Fin n)} {s : Memory} (h : s.HoldsDigraph
       (s.marked n "T") := by
     refine ⟨fun i => ?_, fun i => ?_, ?_, ?_, subset_rfl, subset_rfl, le_rfl, by simp⟩
     · rw [hS₅, hS₄ i i.isLt, hm₃.natArray _ (by simp [mainNames]), ha₁]
-      simp [Memory.marked]
+      simp [RAM.Memory.marked]
     · rw [hT₅ i i.isLt, hT₄, hm₃.natArray _ (by simp [mainNames]), ha₁]
-      simp [Memory.marked]
+      simp [RAM.Memory.marked]
     · convert hO₃.congr (copies "O." (ne_append (by decide)) (ne_append (by decide))
         (ne_append (by decide))) using 1
       funext j i
@@ -415,8 +416,8 @@ theorem disjointSets_spec {G : Digraph (Fin n)} {s : Memory} (h : s.HoldsDigraph
     · rw [hf.nat _ (by simp [disjointStep, probe, Program.natWrites]), hi]
     · rw [hf.nat _ (by simp [disjointStep, probe, Program.natWrites]), hN]
   · rintro t k - - ⟨A, B, hAB, hk⟩
-    have hA : t.marked n "S'" = A := by ext i; simp [Memory.marked, hAB.left]
-    have hB : t.marked n "T'" = B := by ext i; simp [Memory.marked, hAB.right]
+    have hA : t.marked n "S'" = A := by ext i; simp [RAM.Memory.marked, hAB.left]
+    have hB : t.marked n "T'" = B := by ext i; simp [RAM.Memory.marked, hAB.right]
     have hd : Disjoint A B := Finset.disjoint_left.2 fun i hi hi' =>
       (hAB.disjoint i i.isLt).elim (fun h => h hi) fun h => h hi'
     rw [hA, hB]
@@ -425,4 +426,4 @@ theorem disjointSets_spec {G : Digraph (Fin n)} {s : Memory} (h : s.HoldsDigraph
     rw [← card_edgesBetween_withoutLoops hd, ← splitWeight_of_disjoint _ hd]
     exact (card_le_splitWeight _ _ _).trans hAB.le
 
-end Charikar2000
+end Charikar2000.Programs

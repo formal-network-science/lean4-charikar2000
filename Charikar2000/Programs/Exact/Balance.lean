@@ -1,7 +1,5 @@
 module
 
-public import Charikar2000.Machine.Compose
-public import Charikar2000.Machine.Loops
 public import Charikar2000.Programs.Exact.Code
 public import Charikar2000.Programs.Exact.Loads
 
@@ -15,6 +13,7 @@ scans of the edges is at most the energy at the start plus one. -/
 namespace Charikar2000.Exact
 
 open Finset
+open AlgorithmAnalysis RAM
 
 /-- The memory holds a graph with the vertices `0, …, n - 1`, whose edge number `k < m` goes from
 `u k` to `v k`. -/
@@ -119,10 +118,10 @@ theorem shift_spec {X Y A B a b U V : String} (hd : [X, Y, A, B].Nodup) (hk : s.
     rw [hx.loads _ hu, hy.loads _ hv]; exact_mod_cast Iff.rfl
   apply Within.of_wp
   rw [shift, wp_cond]
-  simp only [Test.Holds, RealExpr.eval, NatExpr.eval, hk, test₁]
+  simp only [RAM.Test.Holds, RAM.RealExpr.eval, RAM.NatExpr.eval, hk, test₁]
   refine ⟨by omega, fun h₁ => ?_, fun h₁ => ?_⟩
   · rw [wp_cond]
-    simp only [Test.Holds, RealExpr.eval, NatExpr.eval, hk, hU, hV, hN, test₂]
+    simp only [RAM.Test.Holds, RAM.RealExpr.eval, RAM.NatExpr.eval, hk, hU, hV, hN, test₂]
     refine ⟨by omega, fun h₂ => ?_, fun h₂ => ?_⟩
     · simp only [wp_seq, wp_setRealArray, wp_setNat]
       refine ⟨by omega, by omega, by omega, by omega, by omega,
@@ -244,7 +243,7 @@ theorem initLoads_spec (hi : Input s u v n m) (hw : Weights s n K a b) :
   · exact ⟨hw.K_eq, by simp⟩
   · rintro j t hj hk hm ⟨hK, h⟩
     apply Within.of_wp
-    simp only [wp_seq, wp_setRealArray, RealExpr.eval, NatExpr.eval]
+    simp only [wp_seq, wp_setRealArray, RAM.RealExpr.eval, RAM.NatExpr.eval]
     refine ⟨by omega, by omega, hk, hm, hK, fun l hl => ?_⟩
     rcases Nat.lt_succ_iff_lt_or_eq.1 hl with hl | rfl
     · simpa [hk, hl.ne] using h l hl
@@ -257,7 +256,7 @@ theorem initLoads_spec (hi : Input s u v n m) (hw : Weights s n K a b) :
   · simp
   · rintro j t hj hk hm h
     apply Within.of_wp
-    simp only [wp_seq, wp_setRealArray, RealExpr.eval, NatExpr.eval]
+    simp only [wp_seq, wp_setRealArray, RAM.RealExpr.eval, RAM.NatExpr.eval]
     refine ⟨by omega, by omega, hk, hm, fun l hl => ?_⟩
     rcases Nat.lt_succ_iff_lt_or_eq.1 hl with hl | rfl
     · simpa [hk, hl.ne] using h l hl
@@ -273,7 +272,7 @@ theorem initLoads_spec (hi : Input s u v n m) (hw : Weights s n K a b) :
   · exact ⟨hi₂.v_eq, hw₂.b_eq, hw₂.K_eq, fun i hi => by simp [load, (h₂ i hi).2]⟩
   · rintro j t hj hk hm ⟨hv, hb, hK, h⟩
     apply Within.of_wp
-    simp only [wp_setRealArray, RealExpr.eval, NatExpr.eval]
+    simp only [wp_setRealArray, RAM.RealExpr.eval, RAM.NatExpr.eval]
     refine ⟨by omega, hk, hm, hv, hb, hK, fun i hi' => ?_⟩
     have hload : load v (fun _ => K) (j + 1) i =
         load v (fun _ => K) j i + if v j = i then K else 0 := sum_range_succ _ _
@@ -316,14 +315,14 @@ theorem balance_spec (hi : Input s u v n m) (hw : Weights s n K a b) (ha : a ≤
     gcongr
   · rintro t k ⟨hi₃, hw₃, hm₃, x, y, h₃, hk, hbal⟩
     refine ⟨by omega, fun hmoved => ?_, fun hmoved => ?_⟩
-    · simp only [Test.Holds, NatExpr.eval, zero_add] at hmoved
+    · simp only [RAM.Test.Holds, RAM.NatExpr.eval, zero_add] at hmoved
       rw [hmoved, add_mul, one_mul] at hk
       refine (scan_spec hi₃ hw₃ ha hb h₃).wp (by omega) ?_
       rintro t' k' ⟨x', y', h', hm', he', hbal'⟩ hf' hk'
       refine ⟨hi₃.frame hf' (by decide), hw₃.frame hf' (by decide), hm', x', y', h', ?_, hbal'⟩
       have := Nat.mul_le_mul_right (16 * m + 4) he'
       omega
-    · simp only [Test.Holds, NatExpr.eval, zero_add] at hmoved
+    · simp only [RAM.Test.Holds, RAM.NatExpr.eval, zero_add] at hmoved
       exact ⟨x, y, h₃, hbal (by omega)⟩
 
 end Charikar2000.Exact

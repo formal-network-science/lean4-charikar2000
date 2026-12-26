@@ -1,6 +1,6 @@
 module
 
-public import Charikar2000.Machine.Notation
+public import Charikar2000.Machine
 
 /-! # The text of the program that computes `d(G)`
 
@@ -12,6 +12,8 @@ the loads, for each load, with the best sets found so far, which are in the arra
 @[expose] public section
 
 namespace Charikar2000.Exact
+
+open AlgorithmAnalysis RAM
 
 /-- The number two, as an expression. -/
 def two : RealExpr := .add .one .one

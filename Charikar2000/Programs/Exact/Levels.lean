@@ -13,6 +13,7 @@ load, and keeps the densest sets in the arrays `S` and `T`. -/
 namespace Charikar2000.Exact
 
 open Finset
+open AlgorithmAnalysis RAM
 
 open scoped Classical in
 /-- The indices below `n` whose value is at least `r`. -/
@@ -116,10 +117,10 @@ theorem markLevel_spec (hn : s.nat "n" = n) (hA : s.realArray "A" = f)
       · rw [hS, hT, ite_eq_left rfl, ite_eq_left rfl]
         exact ⟨rfl, rfl⟩
     by_cases hfj : f j < r <;> by_cases hgj : g j < r <;>
-      simp only [wp_seq, wp_cond, wp_setNatArray, Test.Holds, RealExpr.eval, NatExpr.eval, hi, hA,
-        hB, hr, hfj, hgj, Memory.realArray_setNatArray, Memory.real_setNatArray,
-        Memory.nat_setNatArray, not_true_eq_false, not_false_eq_true, false_imp_iff, true_imp_iff,
-        and_true, true_and] <;>
+      simp only [wp_seq, wp_cond, wp_setNatArray, RAM.Test.Holds, RAM.RealExpr.eval,
+        RAM.NatExpr.eval, hi, hA, hB, hr, hfj, hgj, Memory.realArray_setNatArray,
+        Memory.real_setNatArray, Memory.nat_setNatArray, not_true_eq_false,
+        not_false_eq_true, false_imp_iff, true_imp_iff, and_true, true_and] <;>
       refine ⟨by omega, by omega, by omega, by omega, hn, hA, hB, hr, key _ _ ?_ ?_⟩ <;>
       intro i <;> simp [Function.update_apply, hfj, hgj, not_lt.1, not_le.2]
   · rintro s' ⟨⟨-, -, -, h⟩, -, -⟩
@@ -158,7 +159,7 @@ theorem tryLevel_spec (hi : Input s u v n m) (hbest : HoldsBest s u v n m)
     simp [sqDensity, hcs, hct, h₂]
   rintro s₃ rfl -
   refine Within.cond (fun hlt => ?_) fun hlt => ?_
-  · simp only [Test.Holds, RealExpr.eval, Memory.real_setReal] at hlt
+  · simp only [RAM.Test.Holds, RAM.RealExpr.eval, Memory.real_setReal] at hlt
     rw [show 6 * n + 3 = 1 + (6 * n + 2) by ring]
     refine Within.seq (R := fun t => t.real "best" = sqDensity u v m (level f r n) (level g r n) ∧
       t.nat "n" = n ∧ t.realArray "A" = f ∧ t.realArray "B" = g ∧ t.real "r" = r) ?_ ?_
@@ -171,7 +172,7 @@ theorem tryLevel_spec (hi : Input s u v n m) (hbest : HoldsBest s u v n m)
     refine ⟨by rw [HoldsBest, hS, hT, h₅], ?_, h₅.ge⟩
     rw [h₅, ← hb₂]
     simpa using hlt.le
-  · simp only [Test.Holds, RealExpr.eval, Memory.real_setReal] at hlt
+  · simp only [RAM.Test.Holds, RAM.RealExpr.eval, Memory.real_setReal] at hlt
     apply Within.of_wp
     rw [wp_skip]
     refine ⟨by omega, ?_, ?_, ?_⟩
