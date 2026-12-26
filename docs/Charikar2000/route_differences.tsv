@@ -1,0 +1,15 @@
+# label	difference	reason
+# The differences between the routes of the paper's proofs (paper_routes.tsv) and of the formal ones
+# that scripts/route_check.py reports, each with its reason.
+#
+sec1:polynomial	-thm:3	A departure. The paper gives no argument for the running time, which rests on the solution of the linear programs of Theorem 3 in polynomial time, neither stated nor cited there. The program approximates solutions of the duals of these linear programs by a local search and rounds them by level sets. Its proof bounds the densities by the argument of Lemma 7 instead of the optimal values of the linear programs.
+sec1:polynomial	-thm:3.computed	As for Theorem 3: the sets are level sets of the loads, not of the solutions of the linear programs.
+sec1:polynomial	-sec4:ratios	The program goes through the pairs of sizes `|S|`, `|T|`, of which there are `n²`, not through their ratios.
+lem:4	+sec3:invariant	The invariant of the assignment, stated just before Lemma 4. The proof uses it without a reference: the edges that a vertex gets when it is removed are all its edges in the current subgraph, since none of them is assigned before.
+lem:8	+sec5:invariant	The invariant of the assignment, stated just before Lemma 8, used as in Lemma 4.
+sec3:time.heap	+sec6:weights.time.heap	The program and its analysis are for a graph with weights, as Section 6 suggests. The theorem is the case of the weights 1.
+sec5:time.heap	+sec6:weights.time.directed.heap	As for `f(G)`: the theorem is the case of the weights 1.
+rem:1	+lem:6	The remark names only the lemma that changes, Lemma 5. The algorithm takes its sets from the solutions of the linear programs by Lemma 6.
+rem:1	+lem:6.levels	As above: the algorithm checks the pairs `S(r), T(r)` with `r = s_i` or `r = t_j`.
+rem:2	+lem:8	The remark names only the lemma that changes, Lemma 7. The rest of the proof of Theorem 4 stays, with Lemma 8.
+rem:2	+sec5:invariant.end	As above: Lemma 7 applies to the assignment at the end of the execution.

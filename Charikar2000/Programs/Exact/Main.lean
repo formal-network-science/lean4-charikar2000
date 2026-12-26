@@ -5,8 +5,8 @@ public import Charikar2000.Weighted.Basic
 
 /-! # The exact computation of `d(G)` in polynomial time
 
-The paper settles the complexity of computing `d(G)` through the polynomial solvability of linear
-programs. The program of this module is another, elementary one. For each pair `a, b` of possible
+The paper settles the complexity of computing `d(G)` by Theorem 3, which reduces it to linear
+programs. The program of this module does not solve these linear programs: it is an elementary one. For each pair `a, b` of possible
 sizes of the two sets, it approximates a solution of the dual of `LP(c)`, for `c = a / b`, by an
 assignment of copies of the edges to their ends, as in Lemma 7: a local search moves copies until
 the loads are balanced. Then it rounds the loads by level sets, as in Lemma 6. With enough copies of

@@ -169,19 +169,19 @@ theorem exists_lpOptimal (hw : IsWeight G w) : ∃ x y, LPOptimal G w x y := by
 
 /-- **Theorem 1** (`thm:1`) for a graph with nonnegative weights. -/
 theorem theorem1 (hw : IsWeight G w) : (∃ x y, LPOptimal G w x y) ∧ ∀ x y, LPOptimal G w x y →
-    lpValue G w x = maxDensity G w ∧
-      (Nonempty V → ∃ i, density G w (levelSet y (y i)) = maxDensity G w) := by
-  refine ⟨exists_lpOptimal hw, fun x y h => ?_⟩
-  have hv : lpValue G w x = maxDensity G w := by
-    refine le_antisymm ?_ ?_
-    · obtain ⟨r, -, hr⟩ := lemma2 hw h.feasible
-      exact hr.trans (density_le_maxDensity G w _)
-    · obtain ⟨S, hS⟩ := exists_density_eq_maxDensity G w
-      obtain ⟨h', hv⟩ := lemma1 G w S
-      exact (hS.symm.trans hv.symm).trans_le (h.le_value _ _ h')
-  refine ⟨hv, fun _ => ?_⟩
+    maxDensity G w = lpValue G w x := by
+  refine ⟨exists_lpOptimal hw, fun x y h => le_antisymm ?_ ?_⟩
+  · obtain ⟨S, hS⟩ := exists_density_eq_maxDensity G w
+    obtain ⟨h', hv⟩ := lemma1 G w S
+    exact (hS.symm.trans hv.symm).trans_le (h.le_value _ _ h')
+  · obtain ⟨r, -, hr⟩ := lemma2 hw h.feasible
+    exact hr.trans (density_le_maxDensity G w _)
+
+/-- **Theorem 1** (`thm:1.computed`), the second part, for a graph with nonnegative weights. -/
+theorem theorem1_computed [Nonempty V] (hw : IsWeight G w) (h : LPOptimal G w x y) :
+    ∃ i, density G w (levelSet y (y i)) = maxDensity G w := by
   obtain ⟨i, hi⟩ := lemma2_levels hw h.feasible
-  exact ⟨i, (density_le_maxDensity G w _).antisymm (hv ▸ hi)⟩
+  exact ⟨i, (density_le_maxDensity G w _).antisymm (((theorem1 hw).2 x y h).trans_le hi)⟩
 
 end Weighted
 
@@ -214,14 +214,14 @@ theorem theorem1 (G : SimpleGraph V) :
     (∃ x y, LPOptimal G x y) ∧ ∀ x y, LPOptimal G x y → maxDensity G = lpValue G x := by
   obtain ⟨h, h'⟩ := Weighted.theorem1 (Weighted.isWeight_one G)
   simp only [lpOptimal_iff_weighted, lpValue_eq_weighted, maxDensity_eq_weighted]
-  exact ⟨h, fun x y hxy => (h' x y hxy).1.symm⟩
+  exact ⟨h, h'⟩
 
 /-- **Theorem 1** (`thm:1.computed`). A set `S` maximizing `f(S)` can be computed from the optimal
 solution of the linear program: one of the sets `S(y_i)`, for `i ∈ V`, maximizes `f`. -/
 theorem theorem1_computed [Nonempty V] (h : LPOptimal G x y) :
     ∃ i, density G (levelSet y (y i)) = maxDensity G := by
   simp only [density_eq_weighted, maxDensity_eq_weighted]
-  exact ((Weighted.theorem1 (Weighted.isWeight_one G)).2 x y (lpOptimal_iff_weighted.1 h)).2 ‹_›
+  exact Weighted.theorem1_computed (Weighted.isWeight_one G) (lpOptimal_iff_weighted.1 h)
 
 /-! ### Convex combinations of integral solutions -/
 

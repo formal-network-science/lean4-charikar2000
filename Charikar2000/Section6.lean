@@ -23,7 +23,7 @@ greedy algorithms for weighted graphs are in `Charikar2000.RunningTimes`. -/
 theorem weights [Nonempty V] :
     (∀ (G : SimpleGraph V) (w : Sym2 V → ℝ), Weighted.IsWeight G w →
       ((∃ x y, Weighted.LPOptimal G w x y) ∧ ∀ x y, Weighted.LPOptimal G w x y →
-        Weighted.lpValue G w x = Weighted.maxDensity G w ∧
+        Weighted.maxDensity G w = Weighted.lpValue G w x ∧
           ∃ i, Weighted.density G w (levelSet y (y i)) = Weighted.maxDensity G w) ∧
       ((∃ S, Weighted.IsGreedyOutput G w S) ∧ ∀ S, Weighted.IsGreedyOutput G w S →
         Weighted.maxDensity G w ≤ 2 * Weighted.density G w S)) ∧
@@ -39,13 +39,12 @@ theorem weights [Nonempty V] :
       ((∃ S T, Weighted.IsDirectedGreedyOutput G w (ratios V) S T) ∧
         ∀ S T, Weighted.IsDirectedGreedyOutput G w (ratios V) S T →
           Weighted.maxDirectedDensity G w ≤ 2 * Weighted.directedDensity G w S T) := by
-  refine ⟨fun G w hw => ⟨⟨(Weighted.theorem1 hw).1, fun x y h => ?_⟩,
+  exact ⟨fun G w hw => ⟨⟨(Weighted.theorem1 hw).1, fun x y h =>
+      ⟨(Weighted.theorem1 hw).2 x y h, Weighted.theorem1_computed hw h⟩⟩,
     Weighted.exists_isGreedyOutput hw, fun S => Weighted.theorem2 hw⟩, fun G w hw =>
     ⟨⟨Weighted.exists_directedLPOptimal hw, Weighted.theorem3 hw subset_rfl, fun x s t h =>
       Weighted.theorem3_computed hw subset_rfl h⟩, Weighted.exists_isDirectedGreedyOutput hw
         ⟨_, univ, univ, univ_nonempty, univ_nonempty, rfl⟩, fun S T => Weighted.theorem4 hw⟩⟩
-  obtain ⟨h1, h2⟩ := (Weighted.theorem1 hw).2 x y h
-  exact ⟨h1, h2 ‹_›⟩
 
 /-! ### Disjoint sets -/
 
