@@ -2,8 +2,10 @@ module
 
 public import Charikar2000.Machine.Basic
 public import Charikar2000.Programs.Exact.Main
+public import Charikar2000.Programs.Peel
 public import Charikar2000.Section6
-public import Mathlib.Analysis.Asymptotics.Defs
+public import Mathlib.Analysis.Asymptotics.Lemmas
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-! # The running times
 
@@ -20,7 +22,7 @@ one vertex: `f + 1` stands for `f`. -/
 
 namespace Charikar2000
 
-open Finset
+open Finset External.FredmanTarjan1984
 
 variable {n : ℕ}
 
@@ -32,7 +34,10 @@ theorem Weighted.greedy_time_quadratic : ∃ (P : Program) (C : ℕ), ∀ (n : �
     (G : SimpleGraph (Fin n)) (w : Sym2 (Fin n) → ℝ), IsWeight G w →
       ∀ s : Memory, s.HoldsWeightedGraph G w → ∃ t s', Runs P s t s' ∧ t ≤ C * (n ^ 2 + 1) ∧
         IsGreedyOutput G w (s'.marked n "S") := by
-  sorry
+  refine ⟨peel (scanQueue "Q.") "L.", 88, fun n G w hw s hs => ?_⟩
+  obtain ⟨t, s', hr, ht, h⟩ := peel_spec hw (Q := scanQueue "Q.") (fresh_of (by decide))
+    (fresh_of (p := "L.") (by decide)) (apart_of (by decide) (by decide)) hs
+  exact ⟨t, s', hr, ht.trans (peelTime_scan (hs.card_edges ▸ card_inducedEdges_le G)), h⟩
 
 /-- **Section 6** (`sec6:weights.time.heap`). For a graph with weights, the greedy algorithm for
 `f(G)` can be implemented to run in `O(m + n log n)` time. -/
@@ -41,7 +46,12 @@ theorem Weighted.greedy_time_heap : ∃ (P : Program) (C : ℕ), ∀ (n : ℕ)
       ∀ s : Memory, s.HoldsWeightedGraph G w → ∃ t s', Runs P s t s' ∧
         t ≤ C * (#(inducedEdges G univ) + n * Nat.log 2 n + 1) ∧
           IsGreedyOutput G w (s'.marked n "S") := by
-  sorry
+  obtain ⟨C, hC⟩ := peelTime_heap "Q."
+  refine ⟨peel (heapQueue "Q.") "L.", C, fun n G w hw s hs => ?_⟩
+  obtain ⟨t, s', hr, ht, h⟩ := peel_spec hw (Q := heapQueue "Q.") (fresh_of (by decide))
+    (fresh_of (p := "L.") (by decide)) (apart_of (by decide) (by decide)) hs
+  rw [hs.card_edges]
+  exact ⟨t, s', hr, ht.trans (hC _ _ (hs.card_edges ▸ card_inducedEdges_le G)), h⟩
 
 /-- **Section 3** (`sec3:time.quadratic`). The greedy algorithm for `f(G)` can be implemented to
 run in `O(n²)` time for a graph with `n` vertices. The program returns the set `S` as the array
@@ -49,7 +59,12 @@ run in `O(n²)` time for a graph with `n` vertices. The program returns the set 
 theorem greedy_time_quadratic : ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : SimpleGraph (Fin n))
     (s : Memory), s.HoldsGraph G → ∃ t s', Runs P s t s' ∧ t ≤ C * (n ^ 2 + 1) ∧
       IsGreedyOutput G (s'.marked n "S") := by
-  sorry
+  obtain ⟨P, C, h⟩ := Weighted.greedy_time_quadratic
+  refine ⟨unitWeights ;; P, C + 5, fun n G s hs => ?_⟩
+  obtain ⟨t₁, s₁, hr₁, ht₁, hw, hn, hm, ha, -⟩ := unitWeights_spec (s := s)
+  obtain ⟨t₂, s₂, hr₂, ht₂, hS⟩ := h n G _ (Weighted.isWeight_one G) s₁ (hs.weights_one hw hn hm ha)
+  have hM := hs.card_edges ▸ card_inducedEdges_le G
+  exact ⟨_, s₂, .seq hr₁ hr₂, by nlinarith, isGreedyOutput_iff_weighted.2 hS⟩
 
 /-- **Section 3** (`sec3:time.heap`). Using a heap, the greedy algorithm for `f(G)` runs in
 `O(m + n log n)` time for a graph with `n` vertices and `m` edges. -/
@@ -57,13 +72,32 @@ theorem greedy_time_heap : ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : Simpl
     (s : Memory), s.HoldsGraph G → ∃ t s', Runs P s t s' ∧
       t ≤ C * (#(inducedEdges G univ) + n * Nat.log 2 n + 1) ∧
         IsGreedyOutput G (s'.marked n "S") := by
-  sorry
+  obtain ⟨P, C, h⟩ := Weighted.greedy_time_heap
+  refine ⟨unitWeights ;; P, C + 3, fun n G s hs => ?_⟩
+  obtain ⟨t₁, s₁, hr₁, ht₁, hw, hn, hm, ha, -⟩ := unitWeights_spec (s := s)
+  obtain ⟨t₂, s₂, hr₂, ht₂, hS⟩ := h n G _ (Weighted.isWeight_one G) s₁ (hs.weights_one hw hn hm ha)
+  rw [← hs.card_edges] at ht₁
+  exact ⟨_, s₂, .seq hr₁ hr₂, by nlinarith, isGreedyOutput_iff_weighted.2 hS⟩
 
 /-- **Section 3** (`sec3:time.sparse`). The bound `O(m + n log n)` is better than `O(n²)` for sparse
 graphs: if the number of edges is `o(n²)`, then so is the bound. -/
 theorem heap_bound_isLittleO {m : ℕ → ℕ} (hm : (fun n => (m n : ℝ)) =o[.atTop] fun n => (n : ℝ) ^ 2) :
     (fun n => ((m n + n * Nat.log 2 n + 1 : ℕ) : ℝ)) =o[.atTop] fun n => (n : ℝ) ^ 2 := by
-  sorry
+  have h1 : (fun n : ℕ => (Nat.log 2 n : ℝ)) =o[.atTop] fun n : ℕ => (n : ℝ) := by
+    have h : (fun n : ℕ => Real.logb 2 n) =o[.atTop] fun n : ℕ => (n : ℝ) := by
+      refine ((Real.isLittleO_log_id_atTop.const_mul_left (Real.log 2)⁻¹).comp_tendsto
+        tendsto_natCast_atTop_atTop).congr_left fun n => ?_
+      simp [Real.logb, div_eq_inv_mul]
+    refine Asymptotics.IsBigO.trans_isLittleO (.of_norm_le fun n => ?_) h
+    rw [Real.norm_natCast]
+    exact Real.natLog_le_logb n 2
+  have h2 : (fun n : ℕ => (n : ℝ) * Nat.log 2 n) =o[.atTop] fun n : ℕ => (n : ℝ) ^ 2 :=
+    ((Asymptotics.isBigO_refl _ _).mul_isLittleO h1).congr_right fun n => (sq _).symm
+  have h3 : (fun _ : ℕ => (1 : ℝ)) =o[.atTop] fun n : ℕ => (n : ℝ) ^ 2 := by
+    refine (Asymptotics.isLittleO_const_left.2 (.inr ?_))
+    exact tendsto_norm_atTop_atTop.comp
+      ((Filter.tendsto_pow_atTop two_ne_zero).comp tendsto_natCast_atTop_atTop)
+  exact ((hm.add h2).add h3).congr_left fun n => by push_cast; ring
 
 /-! ### The greedy algorithm for `d(G)` -/
 

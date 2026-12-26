@@ -1,7 +1,6 @@
 module
 
-public import Charikar2000.Programs.Input
-public import Charikar2000.Programs.Setup
+public import Charikar2000.Programs.Bounds
 public import Charikar2000.Section3.Greedy
 
 /-! # The greedy algorithm for `f(G)` as a program
@@ -368,6 +367,39 @@ theorem peel_spec {Q : Queue q} {s : Memory} (hw : IsWeight G w) (hq : Fresh q) 
     rintro s'' k'' hS₀ - -
     rw [hS₀]
     exact ⟨hI.nonempty, ∅ :: l, hI.run, List.mem_cons_self, hI.mem, hI.le⟩
+
+/-! ### The time with each priority queue -/
+
+open External.FredmanTarjan1984
+
+theorem peelTime_scan {n m : ℕ} (hm : m ≤ n ^ 2) :
+    peelTime (scanQueue q) n m ≤ 88 * (n ^ 2 + 1) := by
+  have h := Nat.le_self_pow (n := 2) (by norm_num) n
+  simp only [peelTime, Queue.startTime, scanQueue]
+  nlinarith
+
+theorem peelTime_heap (q : String) : ∃ C : ℕ, ∀ n m : ℕ, m ≤ n ^ 2 →
+    peelTime (heapQueue q) n m ≤ C * (m + n * Nat.log 2 n + 1) := by
+  obtain ⟨c₁, h₁⟩ : ∃ c, ∀ N, (heapQueue q).initTime N = c * (N + 1) := ⟨_, fun _ => rfl⟩
+  obtain ⟨c₂, h₂⟩ : ∃ c, ∀ N B, (heapQueue q).deleteTime N B = c * (Nat.log 2 B + 1) :=
+    ⟨_, fun _ _ => rfl⟩
+  refine ⟨4 * c₁ + 3 * (heapQueue q).opTime + 8 * c₂ + 100, fun n m hm => ?_⟩
+  have hn := le_mul_log n
+  have hB := log_le (n := n) (B := n + 2 * m) (by
+    have := Nat.le_self_pow (n := 2) (by norm_num) n
+    omega)
+  have hl : n * (c₂ * (Nat.log 2 (n + 2 * m) + 1) + 11) ≤
+      n * (c₂ * (2 * Nat.log 2 n + 3 + 1) + 11) := by gcongr
+  simp only [peelTime, Queue.startTime, h₁, h₂]
+  generalize (heapQueue q).opTime = P
+  refine (Nat.add_le_add_right (Nat.add_le_add_right (Nat.add_le_add_right
+    (Nat.add_le_add_left hl _) _) _) _).trans ?_
+  generalize Nat.log 2 n = l at hn
+  have h1 : c₁ * n ≤ c₁ * (n * l + 1) := by gcongr
+  have h2 : P * n ≤ P * (n * l + 1) := by gcongr
+  have h3 : c₂ * n ≤ c₂ * (n * l + 1) := by gcongr
+  nlinarith [Nat.zero_le (c₁ * m), Nat.zero_le (P * m), Nat.zero_le (c₂ * m), Nat.zero_le (n * l),
+    Nat.zero_le (c₁ * (n * l)), Nat.zero_le (P * (n * l)), Nat.zero_le (c₂ * (n * l))]
 
 end Weighted
 
