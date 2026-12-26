@@ -1,0 +1,240 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Charikar 2000: greedy approximation algorithms for finding dense components in a graph"
+  description: >-
+    A Lean 4 formalization of Moses Charikar, "Greedy Approximation Algorithms for Finding Dense Components in
+    a Graph" (APPROX 2000, Lecture Notes in Computer Science 1913, 84-95).
+
+
+    The density of a set S of vertices of an undirected graph is f(S) = |E(S)|/|S|, and the density of a pair
+    of sets of vertices of a directed graph is d(S, T) = |E(S, T)|/sqrt(|S||T|), after Kannan and Vinay. The
+    paper computes their maxima f(G) and d(G) exactly by linear programming, and within a factor 2 by greedy
+    algorithms that remove a vertex of least degree again and again. Proved: f(G) is the optimal value of a
+    linear program, d(G) is the largest of the optimal values of a family of linear programs, one for each
+    ratio |S|/|T|, and sets of maximum density are level sets of their optimal solutions; the greedy
+    algorithms have the factor 2; O(log n / eps) ratios give the factor 2 + eps for d(G).
+
+
+    The running times are theorems about programs of a random-access machine with unit costs, which the
+    formalization defines: O(n^2), and O(m + n log n) with a heap, for the greedy algorithms, and a polynomial
+    for the exact computation of d(G). The paper reduces the latter to linear programs, and the program here
+    is another one. The one result from the literature that the proofs use, a heap with the amortized bounds
+    of Fibonacci heaps, is proved too.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["cs.DS", "math.CO"]
+  msc2020: ["68W25", "05C85", "68R10", "90C05", "90C27"]
+
+sources:
+  - title: "Greedy Approximation Algorithms for Finding Dense Components in a Graph"
+    authors:
+      - "Moses Charikar"
+    id: "doi:10.1007/3-540-44436-X_10"
+    type: "article"
+    location: "APPROX 2000, Lecture Notes in Computer Science 1913, 84-95"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+  - title: "Fibonacci heaps and their uses in improved network optimization algorithms"
+    authors:
+      - "Michael L. Fredman"
+      - "Robert Endre Tarjan"
+    id: "doi:10.1145/28869.28874"
+    type: "article"
+    location: "Journal of the ACM 34 (3), 596-615 (1987)"
+    relationship: "background"
+    note: >-
+      The amortized times of a heap: constant for the insertion of an item and the improvement of a key,
+      logarithmic for the deletion of a best item. Proved in lean4-nagamochi1992 for another data structure,
+      the hollow heap. The article was not consulted.
+  - title: "Hollow heaps"
+    authors:
+      - "Thomas Dueholm Hansen"
+      - "Haim Kaplan"
+      - "Robert E. Tarjan"
+      - "Uri Zwick"
+    id: "doi:10.1145/3093240"
+    type: "article"
+    location: "ACM Transactions on Algorithms 13 (3), article 42 (2017)"
+    relationship: "background"
+    note: >-
+      The data structure of the heap, with a variant of the article's analysis.
+
+related_formalizations:
+  - id: "https://github.com/formal-network-science/lean4-nagamochi1992"
+    relationship: "builds-on"
+    note: >-
+      Lean 4, by the same maintainer. Its heap, with the proof of its running times, runs here on a machine
+      that extends its own with the subtraction, multiplication and division of real numbers.
+  - id: "https://www.isa-afp.org/entries/Random_Graph_Subgraph_Threshold.html"
+    relationship: "independent"
+    note: >-
+      Isabelle/HOL: defines the maximum density of a subgraph and proves that it is attained. No algorithm.
+      Not used.
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+    note: >-
+      Mathlib has the graphs, the integrals and the Hoelder inequality.
+
+status:
+  scope: >-
+    Every mathematical claim that the paper makes itself is stated and proved: Lemmas 1 to 9, Theorems 1 to 4,
+    Remarks 1 and 2, the duals of the linear programs in corrected form, the running times of the greedy
+    algorithms, the generalization of the linear programs and of the greedy algorithms to nonnegative weights,
+    the remark on disjoint sets S and T with the factor 4, and the computation of d(G) in polynomial time for
+    graphs without weights. The running times are proved for programs of a random-access machine with unit
+    costs. The one result from the literature that the proofs use, on heaps, is proved. Not formalized, since no proof uses them: the earlier algorithms and
+    approximations that the paper quotes for comparison. That linear programs are solved in polynomial time,
+    on which the paper's own way to d(G) rests without saying so, is not formalized either: the program for
+    d(G) does not solve linear programs.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-6", "claude-opus-5-5"]
+      framework: "Claude Code 2.1.358, in the VS Code extension"
+      tool_setup: >-
+        The formalize-math-paper skill, version 4.8.3
+        (https://github.com/vltanh/formalize-math-paper): a main session that wrote the inventory, the
+        definitions, the statements, the proofs of the graph theory, the programs of the greedy algorithms
+        and the documents, and sub-agents (7 in all, at most 3 at once): a prover for the exact
+        computation of d(G), independent reviewers of the statements, of the proofs and programs, of the
+        findings and of the account of the literature, a search of the literature, and, on Claude Opus 5.5,
+        a check of the open directions of the report.
+      cost:
+        wall_time: "2.1 h elapsed; 1.9 h of sub-agent work"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: >-
+        The maintainer asked for the formalization of the paper with the formalize-math-paper skill. Its
+        rules and the conventions of the collection settled the other choices.
+  spend_usd: "not tracked"
+  notes: >-
+    The maintainer chose the paper; Claude Code, with Claude Opus 5.6 (and 5.5 for one check), wrote the
+    formalization and the documents, with independent agent reviews of the statements, the proofs, the
+    programs, the findings and the literature. No person has reviewed the proofs. See docs/Charikar2000/CREDITS.md in the repository at
+    the submitted commit.
+
+fidelity:
+  divergences: >-
+    Readings. Graphs are Mathlib's simple graphs and digraphs on a finite type; a digraph may have loops, and
+    S and T may meet. The densities of the empty set and of a pair with an empty set, which the paper leaves
+    undefined, are 0, and the greedy algorithms do not return such sets unless the graph has no vertices. The
+    greedy algorithms are inductive definitions of their executions, with every choice between vertices of
+    least degree. A bound O(f) says that one program and one constant work for every input, on a random-access
+    machine that adds or subtracts one from a natural number, copies, compares and computes with real numbers,
+    and addresses arrays, each at unit cost: it bounds the number of operations, not the size of the
+    numbers. The logarithm is the integer part of the binary logarithm, and f + 1 stands for f, which can be 0
+    for a graph with at most one vertex. The other readings are in docs/Charikar2000/REPORT.md, Section 6.
+
+
+    Statements. The numbered results are stated as printed. The duals (7)-(10) and (18)-(22) are stated with the
+    constraints beta >= 0 that the paper omits, and with beta for alpha in (21) (E3, E5). The number of values
+    of c in Remarks 1 and 2 and for the factor 2 + eps is bounded for n >= 2 and eps <= 1. Theorem 3, the
+    second part of Theorem 1 and Theorem 4 suppose a vertex. The remark on disjoint sets is about the density
+    of the graph without its loops, since it fails with loops.
+
+
+    Proofs. The proofs make the paper's arguments, except for these departures. The computation of d(G) in
+    polynomial time: the paper gives no argument for the running time beyond the reduction to linear programs,
+    and the program here balances copies of the edges by a local search and takes level sets of the loads (E1);
+    it is for graphs without weights. Lemmas 2 and 6: the densest level set replaces a contradiction whose inequality is not strict where the sets are empty
+    (E2). For the claims that the paper states without an argument the proofs are the formalization's. The
+    list is in docs/Charikar2000/REPORT.md, Section 7.
+
+
+    Cited results. The bounds of Fibonacci heaps are proved for hollow heaps.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.6 sub-agent: the statements of the library and of the Challenge, against the pages of the paper"
+    - "Claude Opus 5.6 sub-agent: the proofs, the programs and the recorded routes, against the paper's arguments"
+    - "Claude Opus 5.6 sub-agent: the findings, readings and departures of the report, and the README, against the pages and the Lean code"
+    - "Claude Opus 5.6 sub-agent: the account of the literature, against the sources"
+  notes: >-
+    Independent agents checked the statements against the pages of the paper, compared the proofs with the
+    paper's arguments, and checked the findings of the report and its account of the literature. No person has
+    reviewed the work.
+
+alignment:
+  namespace: "Charikar2000Challenge"
+  statements:
+    - source: "Theorem 1, p. 87"
+      lean: "Charikar2000Challenge.theorem1"
+      module: "Charikar2000.Challenge"
+      status: "proved"
+      note: "f(G) is the optimal value of the linear program (1)-(5), which has an optimal solution"
+    - source: "Theorem 1, p. 87, second part"
+      lean: "Charikar2000Challenge.theorem1_computed"
+      module: "Charikar2000.Challenge"
+      status: "proved"
+      note: "one of the sets {i : y_i >= y_j} of an optimal solution has the maximum density"
+    - source: "Theorem 2, p. 89"
+      lean: "Charikar2000Challenge.theorem2"
+      module: "Charikar2000.Challenge"
+      status: "proved"
+      note: "every output of the greedy algorithm has at least half of the density f(G), and there is one"
+    - source: "Theorem 3, p. 91"
+      lean: "Charikar2000Challenge.theorem3"
+      module: "Charikar2000.Challenge"
+      status: "proved"
+      note: "d(G) is the largest of the optimal values of the LP(c), each of which has an optimal solution"
+    - source: "Theorem 3, p. 91, second part"
+      lean: "Charikar2000Challenge.theorem3_computed"
+      module: "Charikar2000.Challenge"
+      status: "proved"
+      note: "for each c that maximizes the optimal value, one of the pairs of level sets of the solution has the maximum density"
+    - source: "Theorem 4, p. 94"
+      lean: "Charikar2000Challenge.theorem4"
+      module: "Charikar2000.Challenge"
+      status: "proved"
+      note: "every output of the greedy algorithm, run for each ratio c, has at least half of the density d(G)"
+    - source: "Section 5.2, p. 94"
+      lean: "Charikar2000Challenge.greedy_two_add"
+      module: "Charikar2000.Challenge"
+      status: "proved"
+      note: "O(log n / eps) values of c give the factor 2 + eps, for n >= 2 and eps <= 1"
+    - source: "The formalization's model of running times"
+      lean: "Charikar2000Challenge.runs_unique"
+      module: "Charikar2000.Challenge"
+      status: "proved"
+      note: "the machine is deterministic: the final memory and the number of steps are determined by the start"
+    - source: "Section 3, p. 89"
+      lean: "Charikar2000Challenge.greedy_time_quadratic"
+      module: "Charikar2000.Challenge"
+      status: "proved"
+      note: "the greedy algorithm for f(G) runs in time O(n^2)"
+    - source: "Section 3, p. 89"
+      lean: "Charikar2000Challenge.greedy_time_heap"
+      module: "Charikar2000.Challenge"
+      status: "proved"
+      note: "the greedy algorithm for f(G) runs in time O(m + n log n) with a heap"
+    - source: "Section 5.2, p. 94"
+      lean: "Charikar2000Challenge.directedGreedy_time_quadratic"
+      module: "Charikar2000.Challenge"
+      status: "proved"
+      note: "the greedy algorithm for d(G) and one value of c runs in time O(n^2)"
+    - source: "Section 5.2, p. 94"
+      lean: "Charikar2000Challenge.directedGreedy_time_heap"
+      module: "Charikar2000.Challenge"
+      status: "proved"
+      note: "the greedy algorithm for d(G) and one value of c runs in time O(m + n log n) with heaps"
+    - source: "Abstract, p. 84, and Section 1.1, p. 86"
+      lean: "Charikar2000Challenge.maxDirectedDensity_time_polynomial"
+      module: "Charikar2000.Challenge"
+      status: "proved"
+      note: "a program finds sets that maximize d(S, T) in polynomial time, by another algorithm than the paper's (E1)"
+
+acknowledgements: >-
+  Mathlib (graphs, finite sums, real numbers, integrals). lean4-nagamochi1992, for the machine and the heap. The
+  libraries of the collection, NetworkScience and NetSciDenseSubgraphs.

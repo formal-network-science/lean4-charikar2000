@@ -128,7 +128,7 @@ Lean and Mathlib `v4.37.0-rc1` ([`lean-toolchain`](lean-toolchain), [`lake-manif
 - The search found no other formalization of the densest subgraph problem.
 - The full account, with sources, is in [`REPORT.md`](docs/Charikar2000/REPORT.md), Section 10; what could come next is
   in its Section 11.
-- Written by Claude Code (Claude Opus 5.6) with the
+- Written by Claude Code (Claude Opus 5.6, and 5.5 for one check) with the
   [formalize-math-paper](https://github.com/vltanh/formalize-math-paper) skill, at the request of The-Anh Vu-Le, who
   maintains it. Details in [`CREDITS.md`](docs/Charikar2000/CREDITS.md).
 - License: Apache-2.0 ([`LICENSE`](LICENSE)).
