@@ -93,7 +93,8 @@ theorem peelStep_spec {Q : Queue q} {B k Φ : ℕ} {len : Fin n → ℕ} {s : Me
   obtain ⟨i₀, hi₀⟩ := hS
   have hk₀ : Q.deleteTime n B + 11 ≤ ∑ i ∈ S, ((Q.opTime + 5) * len i + (Q.deleteTime n B + 11)) :=
     le_trans (Nat.le_add_left _ _) (single_le_sum
-      (f := fun i => (Q.opTime + 5) * len i + (Q.deleteTime n B + 11)) (fun _ _ => Nat.zero_le _) hi₀)
+      (f := fun i => (Q.opTime + 5) * len i + (Q.deleteTime n B + 11)) (fun _ _ => Nat.zero_le _)
+      hi₀)
   rw [peelStep, wp_seq]
   refine wp_mono (pop_spec hside ⟨i₀, hi₀⟩ (by omega)) ?_
   rintro s₁ k₁ - ⟨Φ₁, i, hi, hx₁, hmin, h₁, hs₁, hk₁⟩
@@ -256,7 +257,8 @@ theorem peel_spec {Q : Queue q} {s : Memory} (hw : IsWeight G w) (hq : Fresh q) 
   obtain ⟨-, hv₁, -⟩ := hs₁ "v" (by simp)
   obtain ⟨-, -, hw₁⟩ := hs₁ "w" (by simp)
   rw [wp_seq]
-  refine (emptyLists_spec (hn₁.trans hn) (hL "n" (by simp [mainNames])) (entries s)).wp (by omega) ?_
+  refine (emptyLists_spec (hn₁.trans hn) (hL "n" (by simp [mainNames])) (entries s)).wp
+    (by omega) ?_
   rintro s₂ k₂ ⟨hE₂, hs₂⟩ - hk₂
   have hs₂ := hs₂.sameMain hL
   have ent₁ : ∀ j < M, entries s (0 + j) = (s₂.natArray "v" j, s₂.natArray "u" j,
@@ -335,7 +337,8 @@ theorem peel_spec {Q : Queue q} {s : Memory} (hw : IsWeight G w) (hq : Fresh q) 
   have hL₁₂ : SameUnder L s₉ s₁₂ := ((sameUnder_setNat (hL "t" (by simp [mainNames])) _ _).trans
     (sameUnder_setNat (hL "b" (by simp [mainNames])) _ _)).trans
       (sameUnder_setReal (hL "bd" (by simp [mainNames])) _ _)
-  have hside : Side Q n (n + 2 * M) (∑ i : Fin n, entryCount s i) s₉ univ univ (degreeIn G w univ) Φ := by
+  have hside : Side Q n (n + 2 * M) (∑ i : Fin n, entryCount s i) s₉ univ univ
+      (degreeIn G w univ) Φ := by
     rw [hcount, hM]; exact hS₉
   have hinv : PeelInv Q L G w (n + 2 * M) (entryCount s)
       (fun j i => if G.Adj j i then w s(j, i) else 0) s₁₂ univ univ [] Φ := by

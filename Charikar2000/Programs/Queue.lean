@@ -10,8 +10,8 @@ The greedy algorithms remove, again and again, a vertex of minimum degree, and l
 its neighbors. A priority queue does this for the keys `-d`: it returns an item of maximum key, and
 its keys can only increase. `Queue p` is the interface of a priority queue whose registers and
 arrays have names that start with `p`, with an amortized analysis of its operations. Two of them are
-used: `scanQueue`, which finds the maximum by reading all the keys, for the running time `O(n²)`, and
-the heap of `Charikar2000.External.FredmanTarjan1984`, for `O(m + n log n)`. -/
+used: `scanQueue`, which finds the maximum by reading all the keys, for the running time `O(n²)`,
+and the heap of `Charikar2000.External.FredmanTarjan1984`, for `O(m + n log n)`. -/
 
 @[expose] public section
 
@@ -61,9 +61,9 @@ def OpCost (k k' Φ Φ' c : ℕ) : Prop := k + Φ' ≤ k' + Φ + c
 
 /-- A priority queue whose names start with `p`.
 
-`Is N B f s X κ Φ` says that the memory `s` holds a queue with the items `X`, which are numbers below
-`N`, where the item `x` has the key `κ x`. It can still make `f` insertions and increases of keys, of
-the `B` for which it was made, and `Φ` steps are saved for later operations. -/
+`Is N B f s X κ Φ` says that the memory `s` holds a queue with the items `X`, which are numbers
+below `N`, where the item `x` has the key `κ x`. It can still make `f` insertions and increases of
+keys, of the `B` for which it was made, and `Φ` steps are saved for later operations. -/
 structure Queue (p : String) where
   /-- Makes a queue for items below `p.N`, for at most `p.N + p.M` insertions and increases. -/
   init : Program
@@ -220,7 +220,8 @@ theorem scanDeleteMax_spec (h : IsScan p N s X κ) (hX : X.Nonempty) :
       fun hlt => ?_⟩⟩, fun hm => ?_⟩
     · refine ⟨by omega, by omega, by simp [hi], by simp [hN], keep _ (by simp) rfl rfl, by simp,
         fun _ => ?_⟩
-      simp only [Memory.nat_setNat, String.append_right_inj, String.reduceEq, ite_true, ite_false, hi]
+      simp only [Memory.nat_setNat, String.append_right_inj, String.reduceEq, ite_true,
+        ite_false, hi]
       refine ⟨hin.1 hm, fun y hy hyj => ?_⟩
       rw [show y = j from le_antisymm (Nat.lt_succ_iff.1 hyj) (h0 hb y hy)]
     · rw [h.key _ (h1 hb).1, h.key _ (hin.1 hm)] at hlt
@@ -249,7 +250,8 @@ theorem scanDeleteMax_spec (h : IsScan p N s X κ) (hX : X.Nonempty) :
     obtain ⟨hx, hmax⟩ := h1 hb
     refine Within.of_wp ?_
     rw [wp_setNatArray]
-    refine ⟨le_rfl, ⟨by simpa using h.size, fun x hx => h.lt x hx.1, fun x hx => ?_, fun x hx => ?_⟩,
+    refine ⟨le_rfl,
+      ⟨by simpa using h.size, fun x hx => h.lt x hx.1, fun x hx => ?_, fun x hx => ?_⟩,
       by simpa using hx, by simpa using fun y hy => hmax y hy (h.lt y hy)⟩
     · by_cases hxy : x = s.nat (p ++ "x")
       · simp [hxy]

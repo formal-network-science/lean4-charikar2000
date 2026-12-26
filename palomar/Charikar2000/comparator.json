@@ -1,0 +1,26 @@
+{
+  "challenge_module": "Charikar2000.Challenge",
+  "solution_module": "Charikar2000.Solution",
+  "theorem_names": [
+    "Charikar2000Challenge.theorem1",
+    "Charikar2000Challenge.theorem1_computed",
+    "Charikar2000Challenge.theorem2",
+    "Charikar2000Challenge.theorem3",
+    "Charikar2000Challenge.theorem3_computed",
+    "Charikar2000Challenge.theorem4",
+    "Charikar2000Challenge.greedy_two_add",
+    "Charikar2000Challenge.runs_unique",
+    "Charikar2000Challenge.greedy_time_quadratic",
+    "Charikar2000Challenge.greedy_time_heap",
+    "Charikar2000Challenge.directedGreedy_time_quadratic",
+    "Charikar2000Challenge.directedGreedy_time_heap",
+    "Charikar2000Challenge.maxDirectedDensity_time_polynomial"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

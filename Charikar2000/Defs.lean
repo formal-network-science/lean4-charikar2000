@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Combinatorics.Digraph.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Basic
 public import Mathlib.Data.Finset.Sym
@@ -248,8 +249,9 @@ inductive Program
   | loop (b : Test) (P : Program)
 
 /-- `Runs P s t s'`: started on the memory `s`, the program `P` halts after `t` steps with the
-memory `s'`. Each assignment, each test and each empty program takes one step. (A program is a fixed finite text, so
-that counting the operations inside its expressions would change `t` by a constant factor only.) -/
+memory `s'`. Each assignment, each test and each empty program takes one step. (A program is a fixed
+finite text, so that counting the operations inside its expressions would change `t` by a constant
+factor only.) -/
 inductive Runs : Program → Memory → ℕ → Memory → Prop
   | skip (s) : Runs .skip s 1 s
   | setNat (s x e) : Runs (.setNat x e) s 1 { s with nat := Function.update s.nat x (e.eval s) }

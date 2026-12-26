@@ -8,8 +8,8 @@ Rules that build the specification `Within P s T R` of a program from those of i
 rule of a loop that doubles a number at each iteration, whose time is a geometric series.
 
 Adapted from `Nagamochi1992.Machine.Compose` of
-<https://github.com/formal-network-science/lean4-nagamochi1992> at commit 8b0d817 (Apache-2.0), whose
-machine only adds real numbers. -/
+<https://github.com/formal-network-science/lean4-nagamochi1992> at commit 8b0d817 (Apache-2.0),
+whose machine only adds real numbers. -/
 
 @[expose] public section
 

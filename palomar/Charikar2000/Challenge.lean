@@ -32,12 +32,16 @@ its main results, with `sorry` proofs.
   optimal values of the linear programs `LP(c)`, (11)-(16), for `c` in a set that contains the
   possible values of `|S| / |T|`, and one of the pairs `{i : s_i ≥ r}, {j : t_j ≥ r}`, where `r` is
   a value of `s` or `t` in an optimal solution of one of the programs, has the maximum density.
+  Both need a vertex.
 * `theorem4`: the greedy algorithm for `d(G)`, run for each possible value of `|S| / |T|`, has an
-  approximation ratio of 2.
+  approximation ratio of 2. This needs a vertex. The algorithms do not return empty sets, unless `V`
+  is empty.
 * `greedy_two_add`: running it for `O(log n / ε)` values gives a ratio of `2 + ε`. This needs
   `n ≥ 2` and a bound on `ε`, which the paper does not mention.
 * The last theorems are the running times: `O(n²)`, and `O(m + n log n)` with a heap, for each of
-  the greedy algorithms, for one value of `c` in the directed case. A bound `O(f)` means: there are
+  the greedy algorithms, for one value of `c` in the directed case; and a polynomial for the exact
+  computation of sets that maximize `d(S, T)`, which answers the question of Kannan and Vinay about
+  its complexity. A bound `O(f)` means: there are
   one program and one constant `C` such that, on every input, the program halts within `C · f` steps
   with a right output. The programs are those of a random-access machine with unit costs, defined
   below, whose memory outside the input is arbitrary. `log` is `Nat.log 2`, the integer part of the
@@ -107,9 +111,11 @@ inductive GreedyRun (G : SimpleGraph V) : List (Finset V) → Prop
       GreedyRun G (S.erase i :: S :: l)
 
 /-- The greedy algorithm can return `S`: it stops when its set is empty, and returns a set of
-maximum density among all the sets constructed. -/
+maximum density among all the sets constructed. The empty set, whose density the paper leaves
+undefined, is not returned unless `V` is empty. -/
 def IsGreedyOutput (G : SimpleGraph V) (S : Finset V) : Prop :=
-  ∃ l, GreedyRun G l ∧ ∅ ∈ l ∧ S ∈ l ∧ ∀ S' ∈ l, density G S' ≤ density G S
+  (Nonempty V → S.Nonempty) ∧
+    ∃ l, GreedyRun G l ∧ ∅ ∈ l ∧ S ∈ l ∧ ∀ S' ∈ l, density G S' ≤ density G S
 
 end Undirected
 
@@ -182,12 +188,14 @@ inductive DirectedGreedyRun (G : Digraph V) (c : ℝ) : List (Finset V × Finset
 
 /-- The greedy algorithm, run for each value `c` of the set `C`, can return the pair `(S, T)`: each
 run stops when one of its sets is empty, and `(S, T)` has the maximum density among all the pairs
-that the runs produce. -/
+that the runs produce. A pair with an empty set, whose density the paper leaves undefined, is not
+returned unless `V` is empty. -/
 def IsDirectedGreedyOutput (G : Digraph V) (C : Set ℝ) (S T : Finset V) : Prop :=
-  ∃ l : ℝ → List (Finset V × Finset V),
-    (∀ c ∈ C, DirectedGreedyRun G c (l c) ∧ ∃ p ∈ l c, p.1 = ∅ ∨ p.2 = ∅) ∧
-    (∃ c ∈ C, (S, T) ∈ l c) ∧
-    ∀ c ∈ C, ∀ p ∈ l c, directedDensity G p.1 p.2 ≤ directedDensity G S T
+  (Nonempty V → S.Nonempty ∧ T.Nonempty) ∧
+    ∃ l : ℝ → List (Finset V × Finset V),
+      (∀ c ∈ C, DirectedGreedyRun G c (l c) ∧ ∃ p ∈ l c, p.1 = ∅ ∨ p.2 = ∅) ∧
+      (∃ c ∈ C, (S, T) ∈ l c) ∧
+      ∀ c ∈ C, ∀ p ∈ l c, directedDensity G p.1 p.2 ≤ directedDensity G S T
 
 end Directed
 
@@ -196,8 +204,11 @@ end Directed
 The running times are those of programs on a random-access machine with unit costs. Its memory has
 registers and arrays of natural numbers, which can be addresses, and registers and arrays of real
 numbers. A program can copy, compare, and address indirectly. On natural numbers it can only add or
-subtract one, so that the numbers it computes exceed those of the input by at most a constant times
-the number of steps. The four operations on real numbers have unit cost. -/
+subtract one, so that the natural numbers it computes exceed those of the memory at the start by at
+most a constant times the number of steps. The four operations on real numbers have unit cost,
+whatever the size of the numbers: a program cannot take advantage of it to compute with integers,
+since it cannot round a real number, nor turn one into a natural number or an address, and its only
+real constants are `0` and `1`. As in Lean, `0 - 1 = 0` for natural numbers, and `a / 0 = 0`. -/
 
 section Machine
 
@@ -271,8 +282,9 @@ inductive Program
   | loop (b : Test) (P : Program)
 
 /-- `Runs P s t s'`: started on the memory `s`, the program `P` halts after `t` steps with the
-memory `s'`. Each assignment and each test takes one step. (A program is a fixed finite text, so
-that counting the operations inside its expressions would change `t` by a constant factor only.) -/
+memory `s'`. Each assignment, each test and each empty program takes one step. (A program is a fixed
+finite text, so that counting the operations inside its expressions would change `t` by a constant
+factor only.) -/
 inductive Runs : Program → Memory → ℕ → Memory → Prop
   | skip (s) : Runs .skip s 1 s
   | setNat (s x e) : Runs (.setNat x e) s 1 { s with nat := Function.update s.nat x (e.eval s) }
@@ -353,9 +365,9 @@ theorem theorem2 {V : Type*} [Fintype V] (G : SimpleGraph V) :
 
 /-! ### The directed density -/
 
-/-- **Theorem 3**. The maximum of `d(S, T)` is the maximum over `c` of the value of the optimal
-solution to `LP(c)`. Here `c` ranges over any set `C` that contains the possible values of the ratio
-`|S| / |T|`: over these values, as in the algorithm, or over all positive numbers. -/
+/-- **Theorem 3**. Each `LP(c)` has an optimal solution, and the maximum of `d(S, T)` is the maximum
+over `c` of its value. Here `c` ranges over any set `C` that contains the possible values of the
+ratio `|S| / |T|`: over these values, as in the algorithm, or over all positive numbers. -/
 theorem theorem3 {V : Type*} [Fintype V] [Nonempty V] (G : Digraph V) {C : Set ℝ}
     (hC : ratios V ⊆ C) :
     (∀ c, ∃ x s t, DirectedLPOptimal G c x s t) ∧
@@ -382,8 +394,8 @@ theorem theorem4 {V : Type*} [Fintype V] [Nonempty V] (G : Digraph V) :
         maxDirectedDensity G ≤ 2 * directedDensity G S T := by
   sorry
 
-/-- **Section 5.2**. The greedy algorithm for `d(G)` has to be run for `O(log n / ε)` values of `c`
-in order to get a `(2 + ε)`-approximation. -/
+/-- **Section 5.2**. To get a `(2 + ε)`-approximation, it is enough to run the greedy algorithm for
+`O(log n / ε)` values of `c`. -/
 theorem greedy_two_add {V : Type*} [Fintype V] {ε : ℝ} (hε : 0 < ε) (hε' : ε ≤ 1)
     (hV : 2 ≤ Fintype.card V) :
     ∃ C : Finset ℝ, #C ≤ 16 * (Real.log (Fintype.card V) / ε) ∧ (∀ c ∈ C, 0 < c) ∧
@@ -428,6 +440,14 @@ theorem directedGreedy_time_heap : ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G
     (c : ℝ), 0 < c → ∀ s : Memory, s.HoldsDigraph G → s.real "c" = c → ∃ t s', Runs P s t s' ∧
       t ≤ C * (#(edgesBetween G univ univ) + n * Nat.log 2 n + 1) ∧
         IsDirectedGreedyOutput G {c} (s'.marked n "S") (s'.marked n "T") := by
+  sorry
+
+/-- **Abstract, Section 1.1**. The complexity of computing `d(G)` exactly: a program finds sets
+`S, T` that maximize `d(S, T)` in polynomial time. -/
+theorem maxDirectedDensity_time_polynomial : ∃ (P : Program) (C k : ℕ), ∀ (n : ℕ)
+    (G : Digraph (Fin n)) (s : Memory), s.HoldsDigraph G → ∃ t s', Runs P s t s' ∧
+      t ≤ C * (n + 1) ^ k ∧
+        directedDensity G (s'.marked n "S") (s'.marked n "T") = maxDirectedDensity G := by
   sorry
 
 end Charikar2000Challenge

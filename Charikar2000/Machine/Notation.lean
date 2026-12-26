@@ -10,8 +10,8 @@ of the register, and `"a"⟪i⟫` and `"a"⟪i⟫ᵣ` are entries of arrays. The
 e'` and `e <ᵣ e'`, and `P ;; Q` runs `P` and then `Q`.
 
 Adapted from `Nagamochi1992.Machine.Notation` of
-<https://github.com/formal-network-science/lean4-nagamochi1992> at commit 8b0d817 (Apache-2.0), whose
-machine only adds real numbers. -/
+<https://github.com/formal-network-science/lean4-nagamochi1992> at commit 8b0d817 (Apache-2.0),
+whose machine only adds real numbers. -/
 
 @[expose] public section
 

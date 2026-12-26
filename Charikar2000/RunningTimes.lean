@@ -83,7 +83,8 @@ theorem greedy_time_heap : ∃ (P : Program) (C : ℕ), ∀ (n : ℕ) (G : Simpl
 
 /-- **Section 3** (`sec3:time.sparse`). The bound `O(m + n log n)` is better than `O(n²)` for sparse
 graphs: if the number of edges is `o(n²)`, then so is the bound. -/
-theorem heap_bound_isLittleO {m : ℕ → ℕ} (hm : (fun n => (m n : ℝ)) =o[.atTop] fun n => (n : ℝ) ^ 2) :
+theorem heap_bound_isLittleO {m : ℕ → ℕ}
+    (hm : (fun n => (m n : ℝ)) =o[.atTop] fun n => (n : ℝ) ^ 2) :
     (fun n => ((m n + n * Nat.log 2 n + 1 : ℕ) : ℝ)) =o[.atTop] fun n => (n : ℝ) ^ 2 := by
   have h1 : (fun n : ℕ => (Nat.log 2 n : ℝ)) =o[.atTop] fun n : ℕ => (n : ℝ) := by
     have h : (fun n : ℕ => Real.logb 2 n) =o[.atTop] fun n : ℕ => (n : ℝ) := by

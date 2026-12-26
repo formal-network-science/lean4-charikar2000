@@ -18,8 +18,9 @@ open Function Finset
 
 variable {p q O I L z : String} {n : ℕ} {G : Digraph (Fin n)} {w : Fin n → Fin n → ℝ}
 
-/-- Removes the vertex `p.x` that the other queue has returned, puts the vertex `q.x` back into `Q`, and updates
-the weight of the edges, the size in the register `z` and the degrees of the other side. -/
+/-- Removes the vertex `p.x` that the other queue has returned, puts the vertex `q.x` back into `Q`,
+and updates the weight of the edges, the size in the register `z` and the degrees of the other
+side. -/
 def drop (p : String) (Q : Queue q) (O z : String) : Program :=
   remove p ;; putBack Q ;; "e" ≔ᵣ "e" +ᵣ (p ++ "r")⟪p ++ "x"⟫ᵣ ;; z ≔ᵣ z -ᵣ .one ;;
   relax Q O (p ++ "x")
@@ -294,7 +295,8 @@ theorem directedStep_spec (hw : IsDirectedWeight G w) (hc : 0 < c) (hp : Fresh p
     refine wp_mono (drop_spec (z := "z'") hq hp hI hpq.symm hIq hIp (by simp [mainNames])
       (by decide) hQ₂ hj hx₂ hP₂ hi hx₁' hI₂ (by omega)) ?_
     rintro s₃ k₃ - ⟨Φ₃, hQ₃, hP₃, ho₃, ho₃', hk₃, hu₃, hb₃⟩
-    refine wp_mono (finish_spec (P := P) (Q := Q) (c := c) (l := (S, T) :: l) (S := S) (T := T.erase j) (S₀ := S₀) (T₀ := T₀)
+    refine wp_mono (finish_spec (P := P) (Q := Q) (c := c) (l := (S, T) :: l) (S := S)
+      (T := T.erase j) (S₀ := S₀) (T₀ := T₀)
       (Φ₁ := Φ₃) (Φ₂ := Φ₂') hw hp hq hO hI ?_ hQ₃ (hO₂.congr (hu₃ O hOq hOp hO))
       (hI₂.congr (hu₃ I hIq hIp hI)) ?_ ?_ ?_ ?_ ?_ ?_ ?_ h.mem h.le h.nonempty ?_ ?_ (by omega)) ?_
     · convert hP₃ using 1
@@ -327,7 +329,8 @@ theorem directedStep_spec (hw : IsDirectedWeight G w) (hc : 0 < c) (hp : Fresh p
     refine wp_mono (drop_spec (z := "z") hp hq hO hpq hOp hOq (by simp [mainNames])
       (by decide) hP₂ hi hx₁' hQ₂ hj hx₂ hO₂ (by omega)) ?_
     rintro s₃ k₃ - ⟨Φ₃, hP₃, hQ₃, ho₃, ho₃', hk₃, hu₃, hb₃⟩
-    refine wp_mono (finish_spec (P := P) (Q := Q) (c := c) (l := (S, T) :: l) (S := S.erase i) (T := T) (S₀ := S₀) (T₀ := T₀)
+    refine wp_mono (finish_spec (P := P) (Q := Q) (c := c) (l := (S, T) :: l)
+      (S := S.erase i) (T := T) (S₀ := S₀) (T₀ := T₀)
       (Φ₁ := Φ₁') (Φ₂ := Φ₃) hw hp hq hO hI hP₃ ?_ (hO₂.congr (hu₃ O hOp hOq hO))
       (hI₂.congr (hu₃ I hIp hIq hI)) ?_ ?_ ?_ ?_ ?_ ?_ ?_ h.mem h.le h.nonempty ?_ ?_ (by omega)) ?_
     · convert hQ₃ using 1
@@ -576,14 +579,16 @@ theorem directedPeel_spec {P : Queue p} {Q : Queue q} {s : Memory} {c : ℝ}
         simp only [and_comm]
     · simp [hs₉, he₆, hz₆, hz₆', sqDensity]
     · simpa [hs₉] using (hm₆.nat "n" (by simp [mainNames])).trans hn₂
-    · simpa [hs₉, hs₂] using (hm₆.real "c" (by simp [mainNames])).trans (by rw [hs₂]; simpa using hc₁)
+    · simpa [hs₉, hs₂] using
+        (hm₆.real "c" (by simp [mainNames])).trans (by rw [hs₂]; simpa using hc₁)
   -- the loop
   refine wp_loop (fun s' k' => ∃ S T S₀ T₀ l Φ₁ Φ₂, DirectedInv P Q O I G w c (n + (M + n))
     (endCount (s.natArray "u") M) (endCount (s.natArray "v") M) s' S T S₀ T₀ l Φ₁ Φ₂ ∧
       Φ₁ + Φ₂ + restTime P Q (n + (M + n)) (endCount (s.natArray "u") M)
         (endCount (s.natArray "v") M) S T + (10 * n + 5) ≤ k')
     ⟨univ, univ, univ, univ, [], Φ₁, Φ₂, hinv, ?_⟩ ?_
-  · simp only [restTime, sum_add_distrib, ← mul_sum, hcountO, hcountI, sum_const, card_univ, Fintype.card_fin, smul_eq_mul]
+  · simp only [restTime, sum_add_distrib, ← mul_sum, hcountO, hcountI, sum_const, card_univ,
+      Fintype.card_fin, smul_eq_mul]
     omega
   rintro s' k' ⟨S, T, S₀, T₀, l, Φ₁', Φ₂', hinv', hk'⟩
   have htest : (RealExpr.zero <ᵣ "z" *ᵣ "z'").Holds s' ↔ S.Nonempty ∧ T.Nonempty := by

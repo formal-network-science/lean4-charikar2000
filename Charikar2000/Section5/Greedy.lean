@@ -202,8 +202,8 @@ theorem inLoad_nonneg (hw : IsDirectedWeight G w) (a : V → V → Option End) (
   sum_nonneg fun i hi => hw i j (by
     classical exact (mem_filter.1 hi).2.1)
 
-/-- Lemma 7 for a graph with nonnegative weights: bounds `D` and `D'` on the loads bound the
-densities. -/
+/-- **Lemma 7** (`lem:7`) for a graph with nonnegative weights: bounds `D` and `D'` on the loads
+bound the densities. -/
 theorem lemma7 (hw : IsDirectedWeight G w) {a : V → V → Option End} (ha : IsDirectedAssignment G a)
     {D D' : ℝ} (hD : ∀ i, outLoad G w a i ≤ D) (hD' : ∀ j, inLoad G w a j ≤ D') {S T : Finset V}
     (hS : S.Nonempty) (hT : T.Nonempty) (hc : #S / #T = c) :
@@ -219,8 +219,8 @@ theorem lemma7 (hw : IsDirectedWeight G w) {a : V → V → Option End} (ha : Is
   rw [Real.mul_self_sqrt (Nat.cast_nonneg _), Real.mul_self_sqrt (Nat.cast_nonneg _)]
   exact weightBetween_le hw ha hD hD' S T
 
-/-- Lemma 7 modified to incorporate a factor `1 + ε`, as Remark 2 suggests: it is enough that `c`
-approximates the ratio `|S| / |T|` within the factor `1 + ε`. -/
+/-- **Remark 2** (`rem:2.lemma7`). Lemma 7 modified to incorporate a factor `1 + ε`: it is enough
+that `c` approximates the ratio `|S| / |T|` within the factor `1 + ε`. -/
 theorem lemma7_approx (hw : IsDirectedWeight G w) {a : V → V → Option End}
     (ha : IsDirectedAssignment G a) {D D' : ℝ} (hD : ∀ i, outLoad G w a i ≤ D)
     (hD' : ∀ j, inLoad G w a j ≤ D') {S T : Finset V} (hS : S.Nonempty) (hT : T.Nonempty) {ε : ℝ}
@@ -369,7 +369,7 @@ theorem outLoad_removeRight {S T : Finset V} {l : List (Finset V × Finset V)}
   simp only [mem_edgesBetween, mem_singleton] at this ⊢
   grind
 
-/-- Lemma 8 for a graph with nonnegative weights. -/
+/-- **Lemma 8** (`lem:8`) for a graph with nonnegative weights. -/
 theorem lemma8 (hw : IsDirectedWeight G w) (hc : 0 < c) {l : List (Finset V × Finset V)}
     {a : V → V → Option End} (h : DirectedGreedyRun G w c l) (ha : DirectedAssigns G l a) {v : ℝ}
     (hv : ∀ p ∈ l, directedDensity G w p.1 p.2 ≤ v) :
@@ -413,7 +413,7 @@ theorem lemma8 (hw : IsDirectedWeight G w) (hc : 0 < c) {l : List (Finset V × F
       · rwa [min_eq_right hlt.le] at hk
       · exact ih2 j'
 
-/-- Lemma 9 for a graph with nonnegative weights. -/
+/-- **Lemma 9** (`lem:9`) for a graph with nonnegative weights. -/
 theorem lemma9 (hw : IsDirectedWeight G w) {l : List (Finset V × Finset V)}
     {S T : Finset V} (hS : S.Nonempty) (hT : T.Nonempty)
     (h : DirectedGreedyRun G w (#S / #T) l) (hl : ∃ p ∈ l, p.1 = ∅ ∨ p.2 = ∅) {v : ℝ}
@@ -481,7 +481,7 @@ theorem exists_isDirectedGreedyOutput (hw : IsDirectedWeight G w) {C : Set ℝ} 
     · refine le_trans (le_of_eq ?_) (directedDensity_nonneg hw S T)
       rcases not_and_or.1 h with h' | h' <;> simp [not_nonempty_iff_eq_empty.1 h']
 
-/-- Remark 2 for a graph with nonnegative weights. -/
+/-- **Remark 2** (`rem:2`) for a graph with nonnegative weights. -/
 theorem remark2 (hw : IsDirectedWeight G w) {ε : ℝ} (hε : 0 ≤ ε) {C : Set ℝ}
     (hpos : ∀ c ∈ C, 0 < c)
     (hC : ∀ q ∈ ratios V, ∃ c ∈ C, c ≤ (1 + ε) * q ∧ q ≤ (1 + ε) * c) {S T : Finset V}
@@ -505,7 +505,7 @@ theorem remark2 (hw : IsDirectedWeight G w) {ε : ℝ} (hε : 0 ≤ ε) {C : Set
   rw [mul_div_cancel₀ _ hc0.ne', mul_div_cancel₀ _ (by positivity), h'] at key
   linarith
 
-/-- Theorem 4 for a graph with nonnegative weights. -/
+/-- **Theorem 4** (`thm:4`) for a graph with nonnegative weights. -/
 theorem theorem4 (hw : IsDirectedWeight G w) {S T : Finset V}
     (h : IsDirectedGreedyOutput G w (ratios V) S T) :
     maxDirectedDensity G w ≤ 2 * directedDensity G w S T := by
@@ -561,7 +561,8 @@ theorem lemma8 (hc : 0 < c) {l : List (Finset V × Finset V)} {a : V → V → O
     (h : DirectedGreedyRun G c l) (ha : DirectedAssigns G l a) {v : ℝ}
     (hv : IsGreatest {d | ∃ p ∈ l, d = directedDensity G p.1 p.2} v) :
     √c * maxOutLoad G a ≤ v ∧ 1 / √c * maxInLoad G a ≤ v := by
-  obtain ⟨h1, h2⟩ := Weighted.lemma8 (Weighted.isDirectedWeight_one G) hc (directedGreedyRun_iff_weighted.1 h) ha
+  obtain ⟨h1, h2⟩ := Weighted.lemma8 (Weighted.isDirectedWeight_one G) hc
+    (directedGreedyRun_iff_weighted.1 h) ha
     fun p hp => by simpa [directedDensity_eq_weighted] using hv.2 ⟨p, hp, rfl⟩
   simp only [← outLoad_eq_weighted, ← inLoad_eq_weighted] at h1 h2
   have hv0 : 0 ≤ v := by
@@ -584,7 +585,8 @@ theorem lemma9 {l : List (Finset V × Finset V)} (h : DirectedGreedyRun G c l)
     1 / 2 * directedDensity G S T ≤ v := by
   subst hc
   rw [directedDensity_eq_weighted]
-  exact Weighted.lemma9 (Weighted.isDirectedWeight_one G) hS hT (directedGreedyRun_iff_weighted.1 h) hl
+  exact Weighted.lemma9 (Weighted.isDirectedWeight_one G) hS hT
+    (directedGreedyRun_iff_weighted.1 h) hl
     fun p hp => by simpa [directedDensity_eq_weighted] using hv.2 ⟨p, hp, rfl⟩
 
 /-- **Section 5.2** (`sec5:ratio-differs`). The maximizing pair of Lemma 9 need not satisfy
@@ -641,7 +643,8 @@ theorem theorem4 [Nonempty V] (G : Digraph V) :
   simp only [isDirectedGreedyOutput_iff_weighted, maxDirectedDensity_eq_weighted,
     directedDensity_eq_weighted]
   exact ⟨Weighted.exists_isDirectedGreedyOutput (Weighted.isDirectedWeight_one G)
-    ⟨_, univ, univ, univ_nonempty, univ_nonempty, rfl⟩, fun S T => Weighted.theorem4 (Weighted.isDirectedWeight_one G)⟩
+    ⟨_, univ, univ, univ_nonempty, univ_nonempty, rfl⟩,
+    fun S T => Weighted.theorem4 (Weighted.isDirectedWeight_one G)⟩
 
 /-- **Remark 2** (`rem:2`). If the greedy algorithm runs only for values of `c` that approximate
 every possible ratio `|S| / |T|` within a factor `1 + ε`, such as the `O(log n / ε)` values

@@ -81,7 +81,7 @@ theorem pairSolution_feasible (G : Digraph V) (w : V → V → ℝ) {S T : Finse
     simp only [directedLPValue, pairSolutionEdge, mul_ite, mul_zero, ← sum_filter, this,
       ← sum_mul, weightBetween, mul_comm z]
 
-/-- Lemma 5 for a graph with weights. -/
+/-- **Lemma 5** (`lem:5`) for a graph with weights. -/
 theorem lemma5 (G : Digraph V) (w : V → V → ℝ) (S T : Finset V) :
     ∃ x s t, DirectedLPFeasible G (#S / #T) x s t ∧
       directedLPValue G w x = directedDensity G w S T := by
@@ -108,8 +108,8 @@ theorem lemma5 (G : Digraph V) (w : V → V → ℝ) (S T : Finset V) :
       field_simp))
   exact ⟨_, _, _, hf, hv.trans (by rw [directedDensity]; ring)⟩
 
-/-- Lemma 5 modified to incorporate a factor `1 + ε`, as Remark 1 suggests: it is enough that `c`
-approximates the ratio `|S| / |T|` within the factor `1 + ε`. -/
+/-- **Remark 1** (`rem:1.lemma5`). Lemma 5 modified to incorporate a factor `1 + ε`: it is enough
+that `c` approximates the ratio `|S| / |T|` within the factor `1 + ε`. -/
 theorem lemma5_approx (hw : IsDirectedWeight G w) {S T : Finset V} (hS : S.Nonempty)
     (hT : T.Nonempty) {ε : ℝ} (hε : 0 ≤ ε) (hc : 0 < c) (h : c ≤ (1 + ε) * (#S / #T))
     (h' : #S / #T ≤ (1 + ε) * c) : ∃ x s t, DirectedLPFeasible G c x s t ∧
@@ -184,7 +184,8 @@ theorem integrableOn_sqrt_card (s t : V → ℝ) :
   have h2 : (0 : ℝ) ≤ #(levelSet t r) := Nat.cast_nonneg _
   exact Real.sqrt_le_iff.2 ⟨add_nonneg h1 h2, by simp only [Pi.add_apply]; nlinarith⟩
 
-/-- Lemma 6 for a graph with nonnegative weights. -/
+/-- **Lemma 6** (`lem:6`) for a graph with nonnegative weights. As in Lemma 2, the proof integrates
+`|E(r)| ≤ v' √(|S(r)||T(r)|)`, for the largest density `v'` of the pairs `S(r), T(r)`. -/
 theorem lemma6 (hw : IsDirectedWeight G w) (h : DirectedLPFeasible G c x s t) :
     ∃ r > 0, directedLPValue G w x ≤ directedDensity G w (levelSet s r) (levelSet t r) := by
   obtain ⟨_, ⟨r, hr, rfl⟩, hmax⟩ := Set.exists_max_image
@@ -237,7 +238,8 @@ theorem exists_directedLPOptimal (hw : IsDirectedWeight G w) (c : ℝ) :
         ⟨h3, fun i => (single_le_sum (fun j _ => h3 j) (Finset.mem_univ i)).trans h4⟩⟩
   obtain ⟨p, ⟨⟨h1, h2⟩, h3, h4⟩, hmax⟩ := hK.exists_isMaxOn
     ⟨0, ⟨le_rfl, by simp⟩, le_rfl, by simp⟩
-    (f := fun p : (V → ℝ) × (V → ℝ) => ∑ e ∈ edgesBetween G univ univ, w e.1 e.2 * min (p.1 e.1) (p.2 e.2))
+    (f := fun p : (V → ℝ) × (V → ℝ) =>
+      ∑ e ∈ edgesBetween G univ univ, w e.1 e.2 * min (p.1 e.1) (p.2 e.2))
     (by fun_prop)
   refine ⟨fun i j => min (p.1 i) (p.2 j), p.1, p.2, ⟨fun _ _ _ => min_le_left _ _,
     fun _ _ _ => min_le_right _ _, h2, h4, fun i j _ => le_min (h1 i) (h3 j), h1, h3⟩,
@@ -249,8 +251,9 @@ theorem exists_directedLPOptimal (hw : IsDirectedWeight G w) (c : ℝ) :
   exact mul_le_mul_of_nonneg_left (le_min (h'.edge_le_left _ _ he) (h'.edge_le_right _ _ he))
     (hw _ _ he)
 
-/-- The checked levels suffice: from a feasible solution of `LP(c)`, one of the pairs
-`S(r), T(r)` with `r = s_i` or `r = t_j` has at least the density of its value. -/
+/-- **Section 4** (`lem:6.levels`) for a graph with nonnegative weights: from a feasible solution of
+`LP(c)`, one of the pairs `S(r), T(r)` with `r = s_i` or `r = t_j` has at least the density of its
+value. -/
 theorem lemma6_levels [Nonempty V] (hw : IsDirectedWeight G w) (h : DirectedLPFeasible G c x s t) :
     ∃ r ∈ range s ∪ range t,
       directedLPValue G w x ≤ directedDensity G w (levelSet s r) (levelSet t r) := by
@@ -283,7 +286,7 @@ theorem exists_ratio_maxDirectedDensity_le [Nonempty V] (hw : IsDirectedWeight G
   obtain ⟨x', s', t', hf, hv⟩ := lemma5 G w S T
   exact (h.symm.trans hv.symm).trans_le (hopt.le_value _ _ _ hf)
 
-/-- Theorem 3 for a graph with nonnegative weights. -/
+/-- **Theorem 3** (`thm:3`) for a graph with nonnegative weights. -/
 theorem theorem3 [Nonempty V] (hw : IsDirectedWeight G w) {C : Set ℝ} (hC : ratios V ⊆ C) :
     IsGreatest {v | ∃ c ∈ C, ∃ x s t, DirectedLPOptimal G w c x s t ∧ v = directedLPValue G w x}
       (maxDirectedDensity G w) := by
@@ -297,7 +300,7 @@ theorem theorem3 [Nonempty V] (hw : IsDirectedWeight G w) {C : Set ℝ} (hC : ra
     obtain ⟨r, -, hr⟩ := lemma6 hw h.feasible
     exact hr.trans (directedDensity_le_maxDirectedDensity G w _ _)
 
-/-- The second part of Theorem 3 for a graph with nonnegative weights. -/
+/-- **Theorem 3** (`thm:3.computed`), the second part, for a graph with nonnegative weights. -/
 theorem theorem3_computed [Nonempty V] (hw : IsDirectedWeight G w) {C : Set ℝ}
     (hC : ratios V ⊆ C) {x : ℝ → V → V → ℝ} {s t : ℝ → V → ℝ}
     (h : ∀ c ∈ C, DirectedLPOptimal G w c (x c) (s c) (t c)) :

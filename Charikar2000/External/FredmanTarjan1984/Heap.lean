@@ -54,12 +54,14 @@ noncomputable def heapQueue : Queue p where
     simp only [Memory.view, hN, hM] at h
     refine wp_embed_of_within h hk ?_
     rintro s' k' ⟨h, h0⟩ hk' hf hs
-    exact ⟨⟨h, by simpa [Memory.view] using h0.le⟩, kept hs hf (by decide) (by decide) (by decide) (by decide), hk'⟩
+    exact ⟨⟨h, by simpa [Memory.view] using h0.le⟩,
+      kept hs hf (by decide) (by decide) (by decide) (by decide), hk'⟩
   insert_spec {N B f k s X κ Φ} h hy _ hk := by
     refine wp_embed_of_within (heapInsert_spec.choose_spec h.1 hy
       (by have := h.2; simp only [Memory.view]; omega)) (by omega) ?_
     rintro s' k' ⟨h', h0⟩ hk' hf hs
-    refine ⟨_, ⟨h', ?_⟩, kept hs hf (by decide) (by decide) (by decide) (by decide), by unfold OpCost; omega⟩
+    refine ⟨_, ⟨h', ?_⟩, kept hs hf (by decide) (by decide) (by decide) (by decide),
+      by unfold OpCost; omega⟩
     have := h.2
     simp only [Memory.view] at h0
     omega
@@ -67,7 +69,8 @@ noncomputable def heapQueue : Queue p where
     refine wp_embed_of_within (heapIncrease_spec.choose_spec h.1 hy hκ
       (by have := h.2; simp only [Memory.view]; omega)) (by omega) ?_
     rintro s' k' ⟨h', h0⟩ hk' hf hs
-    refine ⟨_, ⟨h', ?_⟩, kept hs hf (by decide) (by decide) (by decide) (by decide), by unfold OpCost; omega⟩
+    refine ⟨_, ⟨h', ?_⟩, kept hs hf (by decide) (by decide) (by decide) (by decide),
+      by unfold OpCost; omega⟩
     have := h.2
     simp only [Memory.view] at h0
     omega

@@ -111,7 +111,8 @@ noncomputable def probeWeight (f g : ℕ → ℕ) (i j : ℕ) : ℝ :=
   if j = i then 0 else if f j = 1 then if g j = 1 then 1 else 2 else 0
 
 theorem probe_spec {L A B a : String} {s : Memory} {len : Fin n → ℕ} {W : Fin n → Fin n → ℝ}
-    {i : Fin n} (h : HoldsLists s L len W) (hi : s.nat "i" = i) : Within (probe L A B a) s (7 * len i + 3) fun s' =>
+    {i : Fin n} (h : HoldsLists s L len W) (hi : s.nat "i" = i) :
+    Within (probe L A B a) s (7 * len i + 3) fun s' =>
       s'.real a = ∑ j, W j i * probeWeight (s.natArray A) (s.natArray B) i j := by
   obtain ⟨l, hl, hlen, hlt, hsum⟩ := h.chain i
   simp only [← hsum]
@@ -276,7 +277,8 @@ theorem disjointStep_spec {G : Digraph (Fin n)} {S T A B : Finset (Fin n)} {lenO
   rw [sum_probeWeight (p' := fun j => (withoutLoops G).Adj i j) h.right h.left
     fun j => and_congr_right fun _ => ne_comm] at ho₁
   have heq := splitWeight_erase_eq loops hA hB
-  have hadd : splitWeight (withoutLoops G) A (B.erase i) + splitWeight (withoutLoops G) (A.erase i) B =
+  have hadd : splitWeight (withoutLoops G) A (B.erase i) +
+      splitWeight (withoutLoops G) (A.erase i) B =
       2 * splitWeight (withoutLoops G) A B := by
     convert splitWeight_erase_add loops hA hB
   simp only [wp_cond, wp_setNatArray, Test.Holds, RealExpr.eval, NatExpr.eval, hi₂', hi₂, ho₂, ho₁,

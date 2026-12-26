@@ -76,7 +76,7 @@ namespace Weighted
 
 variable {w x : Sym2 V → ℝ} {y : V → ℝ}
 
-/-- Lemma 1 for a graph with weights. -/
+/-- **Lemma 1** (`lem:1`) for a graph with weights. -/
 theorem lemma1 (G : SimpleGraph V) (w : Sym2 V → ℝ) (S : Finset V) :
     LPFeasible G (setSolutionEdge G S) (setSolutionVertex S) ∧
       lpValue G w (setSolutionEdge G S) = density G w S := by
@@ -127,7 +127,11 @@ theorem lpValue_le_sum_edgeMin (hw : IsWeight G w) (h : LPFeasible G x y) :
     have he := (mem_inducedEdges.1 he).1
     mul_le_mul_of_nonneg_left (h.le_edgeMin he) (hw e he)
 
-/-- Lemma 2 for a graph with nonnegative weights. -/
+/-- **Lemma 2** (`lem:2`) for a graph with nonnegative weights.
+
+The paper supposes that `|E(r)| / |S(r)| ≥ v` for no `r`, and integrates `|E(r)| < v |S(r)|`. This
+inequality is not strict where `S(r)` is empty. The proof integrates `|E(r)| ≤ v' |S(r)|` instead,
+for the largest density `v'` of the sets `S(r)`. -/
 theorem lemma2 (hw : IsWeight G w) (h : LPFeasible G x y) :
     ∃ r > 0, lpValue G w x ≤ density G w (levelSet y r) := by
   obtain ⟨_, ⟨r, hr, rfl⟩, hmax⟩ := Set.exists_max_image (levelSet y '' Ioi 0) (density G w)
@@ -145,7 +149,8 @@ theorem lemma2 (hw : IsWeight G w) (h : LPFeasible G x y) :
     _ = v * ∑ i, y i := by rw [integral_const_mul, integral_card_levelSet h.nonneg]
     _ ≤ v := mul_le_of_le_one_right (density_nonneg hw _) h.sum_le
 
-/-- The checked levels suffice, for a graph with nonnegative weights. -/
+/-- **Section 2** (`lem:2.levels`) for a graph with nonnegative weights: the sets `S(y_i)` are
+enough. -/
 theorem lemma2_levels [Nonempty V] (hw : IsWeight G w) (h : LPFeasible G x y) :
     ∃ i, lpValue G w x ≤ density G w (levelSet y (y i)) := by
   obtain ⟨r, -, hr⟩ := lemma2 hw h
@@ -162,7 +167,7 @@ theorem exists_lpOptimal (hw : IsWeight G w) : ∃ x y, LPOptimal G w x y := by
   obtain ⟨r, -, hr⟩ := lemma2 hw h'
   exact (hr.trans (density_le_maxDensity G w _)).trans_eq (hS.symm.trans hv.symm)
 
-/-- Theorem 1 for a graph with nonnegative weights. -/
+/-- **Theorem 1** (`thm:1`) for a graph with nonnegative weights. -/
 theorem theorem1 (hw : IsWeight G w) : (∃ x y, LPOptimal G w x y) ∧ ∀ x y, LPOptimal G w x y →
     lpValue G w x = maxDensity G w ∧
       (Nonempty V → ∃ i, density G w (levelSet y (y i)) = maxDensity G w) := by
@@ -294,7 +299,8 @@ theorem optimal_eq_convexCombination (h : LPOptimal G x y) :
     · simp only [setSolutionVertex, hi, ite_true, hmul S ⟨i, hi⟩]
     · simp [setSolutionVertex, hi]
   have hx' : ∀ e ∈ G.edgeSet, x e = ∑ S, c S * setSolutionEdge G S e := fun e he => by
-    rw [hx e he, ← sum_levelLength (y := y) (edgeMin_nonneg hf.nonneg e) (fun S => e ∈ inducedEdges G S)
+    rw [hx e he, ← sum_levelLength (y := y) (edgeMin_nonneg hf.nonneg e)
+      (fun S => e ∈ inducedEdges G S)
       fun r _ => by simp [mem_inducedEdges_levelSet, he], sum_filter]
     refine sum_congr rfl fun S _ => ?_
     by_cases hi : e ∈ inducedEdges G S

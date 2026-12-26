@@ -112,7 +112,8 @@ open scoped Classical in
 noncomputable def load (G : SimpleGraph V) (w : Sym2 V → ℝ) (a : Sym2 V → Option V) (i : V) : ℝ :=
   ∑ e ∈ inducedEdges G univ with a e = some i, w e
 
-/-- Lemma 3 for a graph with nonnegative weights: a bound `D` on the loads bounds the density. -/
+/-- **Lemma 3** (`lem:3`) for a graph with nonnegative weights: a bound `D` on the loads bounds the
+density. -/
 theorem lemma3 (hw : IsWeight G w) {a : Sym2 V → Option V} (ha : IsAssignment G a) {D : ℝ}
     (hD : 0 ≤ D) (h : ∀ i, load G w a i ≤ D) : maxDensity G w ≤ D := by
   classical
@@ -151,7 +152,8 @@ open scoped Classical in
 /-- A vertex gets edges assigned to it only at the point when it is removed from `S`: then its load
 is its degree in the subgraph induced by `S`, and the other loads do not change. -/
 theorem load_iteration {S : Finset V} {l : List (Finset V)} {a : Sym2 V → Option V} {i : V}
-    (h : Assigns G (S :: l) a) (hi : i ∈ S) (j : V) : load G w (fun e => if e ∈ inducedEdges G S ∧ i ∈ e then some i else a e) j =
+    (h : Assigns G (S :: l) a) (hi : i ∈ S) (j : V) :
+    load G w (fun e => if e ∈ inducedEdges G S ∧ i ∈ e then some i else a e) j =
       if j = i then degreeIn G w S i else load G w a j := by
   split_ifs with hj
   · subst hj
@@ -225,8 +227,8 @@ theorem exists_isGreedyOutput (hw : IsWeight G w) : ∃ S, IsGreedyOutput G w S 
     · simpa using density_nonneg hw S
     · exact hmax S' ⟨hS', h⟩
 
-/-- Lemma 4 for a graph with nonnegative weights: twice a bound `v` on the densities of the sets
-that the greedy algorithm constructs bounds the loads. -/
+/-- **Lemma 4** (`lem:4`) for a graph with nonnegative weights: twice a bound `v` on the densities
+of the sets that the greedy algorithm constructs bounds the loads. -/
 theorem lemma4 (hw : IsWeight G w) {l : List (Finset V)} {a : Sym2 V → Option V}
     (h : GreedyRun G w l) (ha : Assigns G l a) {v : ℝ} (hv : ∀ S ∈ l, density G w S ≤ v) (i : V) :
     load G w a i ≤ 2 * v := by
@@ -245,7 +247,7 @@ theorem lemma4 (hw : IsWeight G w) {l : List (Finset V)} {a : Sym2 V → Option 
         linarith [hv _ (List.mem_cons_of_mem _ List.mem_cons_self)])
     · exact ih run fun S hS => hv S (List.mem_cons_of_mem _ hS)
 
-/-- Theorem 2 for a graph with nonnegative weights. -/
+/-- **Theorem 2** (`thm:2`) for a graph with nonnegative weights. -/
 theorem theorem2 (hw : IsWeight G w) {S : Finset V} (h : IsGreedyOutput G w S) :
     maxDensity G w ≤ 2 * density G w S := by
   obtain ⟨-, l, hl, h0, -, hmax⟩ := h
@@ -297,6 +299,7 @@ set, and each set that it can return has at least half of the maximum density. -
 theorem theorem2 (G : SimpleGraph V) :
     (∃ S, IsGreedyOutput G S) ∧ ∀ S, IsGreedyOutput G S → maxDensity G ≤ 2 * density G S := by
   simp only [isGreedyOutput_iff_weighted, maxDensity_eq_weighted, density_eq_weighted]
-  exact ⟨Weighted.exists_isGreedyOutput (Weighted.isWeight_one G), fun S => Weighted.theorem2 (Weighted.isWeight_one G)⟩
+  exact ⟨Weighted.exists_isGreedyOutput (Weighted.isWeight_one G),
+    fun S => Weighted.theorem2 (Weighted.isWeight_one G)⟩
 
 end Charikar2000

@@ -80,7 +80,8 @@ theorem sq_le_four_mul_card_coprime (n : ℕ) :
       have hne : Nat.gcd a b ≠ 1 := h
       exact ⟨Nat.gcd a b, ⟨by omega, (Nat.gcd_le_left _ ha).trans ha'⟩,
         ⟨⟨ha, ha'⟩, Nat.gcd_dvd_left _ _⟩, ⟨hb, hb'⟩, Nat.gcd_dvd_right _ _⟩
-    refine (Finset.card_le_card hsub).trans (Finset.card_biUnion_le.trans (sum_le_sum fun k _ => ?_))
+    refine (Finset.card_le_card hsub).trans
+      (Finset.card_biUnion_le.trans (sum_le_sum fun k _ => ?_))
     rw [card_product, Nat.Ioc_filter_dvd_card_eq_div, sq]
   have h2 : ((∑ k ∈ Finset.Icc 2 n, (n / k) ^ 2 : ℕ) : ℝ) ≤ 3 / 4 * n ^ 2 := by
     push_cast
@@ -200,7 +201,7 @@ theorem guesses_spec {n : ℕ} (hn : 2 ≤ n) {ε : ℝ} (hε : 0 < ε) (hε' : 
 
 variable {V}
 
-/-- Remark 1 for a graph with nonnegative weights. -/
+/-- **Remark 1** (`rem:1`) for a graph with nonnegative weights. -/
 theorem Weighted.remark1 [Nonempty V] {G : Digraph V} {w : V → V → ℝ} (hw : IsDirectedWeight G w)
     {ε : ℝ} (hε : 0 < ε) {C : Set ℝ} (hpos : ∀ c ∈ C, 0 < c)
     (hC : ∀ q ∈ ratios V, ∃ c ∈ C, c ≤ (1 + ε) * q ∧ q ≤ (1 + ε) * c)

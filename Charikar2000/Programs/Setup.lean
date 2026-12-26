@@ -70,7 +70,8 @@ structure HoldsEntries (s : Memory) (L : String) (n : ℕ) (ent : ℕ → ℕ ×
     ∀ e, e ∈ l ↔ e < h ∧ (ent e).1 = x
 
 theorem emptyLists_spec (hn : s.nat "n" = n) (hL : ∀ z, "n" ≠ L ++ z) (ent : ℕ → ℕ × ℕ × ℝ) :
-    Within (emptyLists L) s (3 * n + 3) fun s' => HoldsEntries s' L n ent 0 ∧ SameOutside L s s' := by
+    Within (emptyLists L) s (3 * n + 3) fun s' =>
+      HoldsEntries s' L n ent 0 ∧ SameOutside L s s' := by
   refine (Within.frame (Within.seq (T := 1) (T' := 3 * n + 2) (R' := fun s' => HoldsEntries s' L n
     ent 0) (R := fun s' => s' = s.setNat (L ++ "h") 0) (Within.setNat rfl) ?_)).mono (by omega)
     fun s' h => ⟨h.1, h.2.sameOutside (by simp [Program.forLt, Program.natWrites])
@@ -79,7 +80,8 @@ theorem emptyLists_spec (hn : s.nat "n" = n) (hL : ∀ z, "n" ≠ L ++ z) (ent :
       (by simp [Program.forLt, Program.realArrayWrites])⟩
   rintro _ rfl -
   refine (Within.forLt (N := n) (c := 1) (fun j t => t.nat (L ++ "h") = 0 ∧
-    ∀ i < j, t.natArray (L ++ "head") i = 0) (hL _) (by simp [hL, hn]) (by simp) ?_).mono (by omega) ?_
+    ∀ i < j, t.natArray (L ++ "head") i = 0) (hL _) (by simp [hL, hn]) (by simp) ?_).mono
+    (by omega) ?_
   · intro j t hj hi hN ht
     refine Within.of_wp ?_
     rw [wp_setNatArray]
@@ -254,7 +256,8 @@ theorem totals_spec {z : String} (hz : z ≠ "e") (hn : s.nat "n" = n) (hM : s.n
   rw [wp_seq, wp_setReal]
   refine ⟨by omega, (Within.forLt (c := 1) (fun j t => t.real z = n ∧ t.realArray "w" =
     s.realArray "w" ∧ t.real "e" = ∑ e ∈ range j, s.realArray "w" e) (by decide)
-      (by simpa using hM') (by simp [hz, ht, hw]) ?_).wp (by omega) fun _ _ h _ _ => ⟨h.1.1, h.1.2.2⟩⟩
+      (by simpa using hM') (by simp [hz, ht, hw]) ?_).wp (by omega)
+        fun _ _ h _ _ => ⟨h.1.1, h.1.2.2⟩⟩
   rintro j t hj hi hN ⟨h₁, h₂, h₃⟩
   refine Within.of_wp ?_
   rw [wp_setReal]

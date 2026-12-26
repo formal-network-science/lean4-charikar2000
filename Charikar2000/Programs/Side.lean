@@ -176,8 +176,8 @@ theorem putBack_spec (h : Side Q n B (f + 1) s (S.erase i) S d Φ) (hi : i ∈ S
 open Nagamochi1992.Programs (Chain)
 
 /-- The memory holds, under the prefix `L`, a list of entries for each vertex `i`: the entry `e`
-stands for the vertex `L.to[e]`, with the weight `L.wt[e]`. The entries of the list of `i` that stand
-for `j` have the total weight `W j i`, and the list has the length `len i`. -/
+stands for the vertex `L.to[e]`, with the weight `L.wt[e]`. The entries of the list of `i` that
+stand for `j` have the total weight `W j i`, and the list has the length `len i`. -/
 structure HoldsLists (s : Memory) (L : String) (len : Fin n → ℕ) (W : Fin n → Fin n → ℝ) :
     Prop where
   chain : ∀ i : Fin n, ∃ l, Chain (s.natArray (L ++ "next")) (s.natArray (L ++ "head") i) l ∧

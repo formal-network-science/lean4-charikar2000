@@ -69,7 +69,8 @@ theorem canonicalLP_feasible_iff (x : Sym2 V → ℝ) (y : V → ℝ) :
   · rw [LinearProgram.Feasible, canonicalLP, Matrix.fromBlocks_mulVec]
     simp only [Pi.le_def, Sum.forall, Sum.elim_inl, Sum.elim_inr, Pi.add_apply, Pi.zero_apply,
       Matrix.mulVec, dotProduct, Matrix.of_apply, Function.comp_apply, Matrix.zero_apply,
-      zero_mul, one_mul, sum_const_zero, zero_add, ite_mul, neg_mul, sum_ite_eq, mem_univ, ite_true, hx]
+      zero_mul, one_mul, sum_const_zero, zero_add, ite_mul, neg_mul, sum_ite_eq, mem_univ,
+      ite_true, hx]
     constructor
     · rintro ⟨⟨h1, h2⟩, h3, h4⟩
       refine ⟨fun i j hij => ⟨?_, ?_⟩, h2 (), fun i j hij => h3 ⟨_, hij⟩, h4⟩
